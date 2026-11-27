@@ -1,0 +1,191 @@
+{
+  "qa": {
+    "name": "QA Primary Server",
+    "baseUrl": "https://qa.taxilla.com",
+    "environment": "QA",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "QA_APP_USERNAME",
+      "passwordEnv": "QA_APP_PASSWORD",
+      "securityAnswer1Env": "QA_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "QA_SECURITY_ANSWER_2",
+      "orgNameEnv": "QA_EWB_ORG_NAME",
+      "tenantEnv": "QA_EWB_TENANT"
+    }
+  },
+  "fr.qa": {
+    "name": "France QA Server",
+    "baseUrl": "https://fr.qa.taxilla.com",
+    "environment": "QA",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "FR_QA_APP_USERNAME",
+      "passwordEnv": "FR_QA_APP_PASSWORD",
+      "securityAnswer1Env": "FR_QA_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "FR_QA_SECURITY_ANSWER_2",
+      "orgNameEnv": "FR_QA_EWB_ORG_NAME",
+      "tenantEnv": "FR_QA_EWB_TENANT"
+    }
+  },
+  "sa.qa": {
+    "name": "Saudi Arabia QA Server",
+    "baseUrl": "https://sa.qa.taxilla.com",
+    "environment": "QA",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "SA_QA_APP_USERNAME",
+      "passwordEnv": "SA_QA_APP_PASSWORD",
+      "securityAnswer1Env": "SA_QA_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "SA_QA_SECURITY_ANSWER_2",
+      "orgNameEnv": "SA_QA_EWB_ORG_NAME",
+      "tenantEnv": "SA_QA_EWB_TENANT"
+    }
+  },
+  "emg-qa": {
+    "name": "EaseMyGST QA Server",
+    "baseUrl": "https://emg-qa.taxilla.com",
+    "environment": "QA",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_Emg_input.xlsx",
+      "consolidatedEWBTestData": "ConsolidateEWB.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaEmg.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "EMG_QA_APP_USERNAME",
+      "passwordEnv": "EMG_QA_APP_PASSWORD",
+      "securityAnswer1Env": "EMG_QA_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "EMG_QA_SECURITY_ANSWER_2",
+      "orgNameEnv": "EMG_QA_EWB_ORG_NAME",
+      "tenantEnv": "EMG_QA_EWB_TENANT"
+    }
+  },
+  "uat": {
+    "name": "UAT Primary Server",
+    "baseUrl": "https://stage.taxilla.com",
+    "environment": "UAT",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "UAT_APP_USERNAME",
+      "passwordEnv": "UAT_APP_PASSWORD",
+      "securityAnswer1Env": "UAT_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "UAT_SECURITY_ANSWER_2",
+      "orgNameEnv": "UAT_EWB_ORG_NAME",
+      "tenantEnv": "UAT_EWB_TENANT"
+    }
+  },
+  "fr.uat": {
+    "name": "France UAT Server",
+    "baseUrl": "https://fr.uat.taxilla.com",
+    "environment": "UAT",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "FR_UAT_APP_USERNAME",
+      "passwordEnv": "FR_UAT_APP_PASSWORD",
+      "securityAnswer1Env": "FR_UAT_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "FR_UAT_SECURITY_ANSWER_2",
+      "orgNameEnv": "FR_UAT_EWB_ORG_NAME",
+      "tenantEnv": "FR_UAT_EWB_TENANT"
+    }
+  },
+  "sa.uat": {
+    "name": "South Africa / Saudi Arabia UAT Server",
+    "baseUrl": "https://sa.uat.taxilla.com",
+    "environment": "UAT",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaQa.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "SA_UAT_APP_USERNAME",
+      "passwordEnv": "SA_UAT_APP_PASSWORD",
+      "securityAnswer1Env": "SA_UAT_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "SA_UAT_SECURITY_ANSWER_2",
+      "orgNameEnv": "SA_UAT_EWB_ORG_NAME",
+      "tenantEnv": "SA_UAT_EWB_TENANT"
+    }
+  },
+  "emg-uat": {
+    "name": "EaseMyGST UAT Server",
+    "baseUrl": "https://emg-uat.taxilla.com",
+    "environment": "UAT",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_Emg_input.xlsx",
+      "consolidatedEWBTestData": "ConsolidateEWB.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaEmg.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "EMG_UAT_APP_USERNAME",
+      "passwordEnv": "EMG_UAT_APP_PASSWORD",
+      "securityAnswer1Env": "EMG_UAT_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "EMG_UAT_SECURITY_ANSWER_2",
+      "orgNameEnv": "EMG_UAT_EWB_ORG_NAME",
+      "tenantEnv": "EMG_UAT_EWB_TENANT"
+    }
+  },
+  "live": {
+    "name": "Production / Live Server",
+    "baseUrl": "https://live.taxilla.com",
+    "environment": "LIVE",
+    "orgName": "Autotest",
+    "tenant": "Autotest",
+    "testData": {
+      "eWaybillTestData": "EWB_QA.xlsx",
+      "consolidatedEWBTestData": "EWB_QA.xlsx",
+      "eWBErrorReportTestData": "ErrorReport.xlsx",
+      "panIndiaTestData": "PanIndiaLive.xlsx"
+    },
+    "credentials": {
+      "usernameEnv": "LIVE_APP_USERNAME",
+      "passwordEnv": "LIVE_APP_PASSWORD",
+      "securityAnswer1Env": "LIVE_SECURITY_ANSWER_1",
+      "securityAnswer2Env": "LIVE_SECURITY_ANSWER_2",
+      "orgNameEnv": "LIVE_EWB_ORG_NAME",
+      "tenantEnv": "LIVE_EWB_TENANT"
+    }
+  }
+}

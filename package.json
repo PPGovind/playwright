@@ -1,0 +1,101 @@
+{
+  "name": "playwright-typescript-framework",
+  "version": "1.0.0",
+  "description": "Production-style end-to-end, API and web test automation framework built with Playwright and TypeScript (Page Object Model, fixtures, CI).",
+  "author": "Lewis Babe Yaka",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "automation": "./bin/automation.js"
+  },
+  "scripts": {
+    "automation": "node ./bin/automation.js",
+    "servers": "node ./bin/automation.js --list-servers",
+    "list:servers": "node ./bin/automation.js --list-servers",
+    "env:generate": "node -e \"import('./src/config/envGenerator.js').then(m => m.generateEnvFileCLI())\"",
+    "test:server": "node ./bin/automation.js",
+    "test:unit": "playwright test --project=unit",
+    "test:qa": "node ./bin/automation.js --server=qa",
+    "test:fr-qa": "node ./bin/automation.js --server=fr.qa",
+    "test:sa-qa": "node ./bin/automation.js --server=sa.qa",
+    "test:emg-qa": "node ./bin/automation.js --server=emg-qa",
+    "test:uat": "node ./bin/automation.js --server=uat",
+    "test:live": "node ./bin/automation.js --server=live",
+    "test": "playwright test",
+    "test:e2e": "playwright test tests/e2e --project=chromium",
+    "test:web": "playwright test tests/web --project=chromium",
+    "test:a11y": "playwright test tests/a11y --project=chromium",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:smoke": "playwright test --grep @smoke --project=chromium",
+    "test:regression": "playwright test --grep @regression --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:ui": "playwright test --ui",
+    "test:chromium": "playwright test --project=chromium",
+    "test:login": "playwright test tests/e2e/login.spec.ts --project=chromium",
+    "test:login:headed": "playwright test tests/e2e/login.spec.ts --project=chromium --headed --workers=1",
+    "test:ewb": "playwright test tests/e2e/outwardEWayBills.spec.ts --project=chromium --workers=1",
+    "test:ewb:headed": "playwright test tests/e2e/outwardEWayBills.spec.ts --project=chromium --headed --workers=1",
+    "test:stability": "playwright test tests/e2e/invoiceProcessingStability.spec.ts --project=chromium --workers=1",
+    "test:stability:headed": "playwright test tests/e2e/invoiceProcessingStability.spec.ts --project=chromium --headed --workers=1",
+    "test:stability:report": "node scripts/allureManager.js test tests/e2e/invoiceProcessingStability.spec.ts --project=chromium --headed --workers=1",
+    "test:report": "node scripts/allureManager.js test tests/e2e --project=chromium",
+    "allure:generate": "node scripts/allureManager.js generate",
+    "allure:single": "node scripts/allureManager.js single",
+    "allure:open": "node scripts/allureManager.js open",
+    "allure:serve": "node scripts/allureManager.js serve",
+    "allure:report": "node scripts/allureManager.js report",
+    "allure:clean": "node scripts/allureManager.js clean",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate": "npm run typecheck && npm run lint && npm run format:check",
+    "prepare": "husky"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "e2e",
+    "api-testing",
+    "qa",
+    "sdet",
+    "page-object-model",
+    "ci-cd"
+  ],
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "allure-commandline": "^2.32.0",
+    "allure-js-commons": "^3.0.0",
+    "allure-playwright": "^3.0.0",
+    "dotenv": "^16.4.7",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-playwright": "^2.1.0",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.3.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.19.0"
+  },
+  "lint-staged": {
+    "*.{ts,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  }
+}

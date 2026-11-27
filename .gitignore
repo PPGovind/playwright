@@ -1,0 +1,16 @@
+node_modules/
+/.auth/
+/test-results/
+/playwright-report/
+/playwright-reports/
+/blob-report/
+/playwright/.cache/
+*.log
+.env
+.DS_Store
+/allure-results/
+/allure-report/
+/.idea/
+/.vscode/
+*.tmp
+ok

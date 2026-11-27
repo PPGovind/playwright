@@ -1,0 +1,973 @@
+{
+  "version": "1.0.0",
+  "locators": {
+    "Login Username": {
+      "name": "Login Username",
+      "description": "ERP login username input field",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "aria": {
+          "role": "textbox",
+          "name": "User Id"
+        },
+        "css": "input#userId",
+        "xpath": "//input[@id='userId']",
+        "text": "User Id"
+      }
+    },
+    "Login Password": {
+      "name": "Login Password",
+      "description": "ERP login password input field",
+      "component": "LoginForm",
+      "sensitive": true,
+      "strategies": {
+        "aria": {
+          "role": "textbox",
+          "name": "Password"
+        },
+        "css": "input#userPassword",
+        "xpath": "//input[@id='userPassword']",
+        "text": "Password"
+      }
+    },
+    "Login Submit": {
+      "name": "Login Submit",
+      "description": "ERP login submit action button",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "aria": {
+          "role": "button",
+          "name": "Submit"
+        },
+        "css": "button[title='Submit'], button[title='إرسال'], button.primary",
+        "xpath": "//button[@title='Submit' or @title='إرسال' or contains(., 'Submit') or contains(., 'إرسال')]",
+        "text": "Submit"
+      }
+    },
+    "Security Answer 1": {
+      "name": "Security Answer 1",
+      "description": "Security Answer 1 input field",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "aria": {
+          "role": "textbox",
+          "name": "Security Answer 1"
+        },
+        "css": "input#securityAnswer1",
+        "xpath": "//input[@id='securityAnswer1']",
+        "text": "Security Answer 1"
+      }
+    },
+    "Security Answer 2": {
+      "name": "Security Answer 2",
+      "description": "Security Answer 2 input field",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "aria": {
+          "role": "textbox",
+          "name": "Security Answer 2"
+        },
+        "css": "input#securityAnswer2",
+        "xpath": "//input[@id='securityAnswer2']",
+        "text": "Security Answer 2"
+      }
+    },
+    "Login Submit1": {
+      "name": "Login Submit",
+      "description": "ERP login submit action button",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "aria": {
+          "role": "button",
+          "name": "Submit"
+        },
+        "css": "button[title='Submit'], button[title='إرسال'], button.primary",
+        "xpath": "//button[@title='Submit' or @title='إرسال' or contains(., 'Submit') or contains(., 'إرسال')]",
+        "text": "Submit"
+      }
+    },
+    "Login Error Message": {
+      "name": "Login Error Message",
+      "description": "ERP login validation and authentication error banner",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "text": "Your account is temporarily locked. Please contact Admin to unlock your Account.",
+        "css": "div#mat-snack-bar-container-live-3 > div > simple-snack-bar > div",
+        "xpath": "//div[@id='mat-snack-bar-container-live-3']/div/simple-snack-bar/div"
+      }
+    },
+    "Login Loading Indicator": {
+      "name": "Login Loading Indicator",
+      "description": "ERP login progress spinner or loading overlay",
+      "component": "LoginForm",
+      "sensitive": false,
+      "strategies": {
+        "text": "Loading",
+        "css": "div.loader",
+        "xpath": "(//div[contains(@class,'loader')])[2]"
+      }
+    },
+    "EWB Request State": {
+      "name": "EWB Request State",
+      "description": "In Progress state badge for E-Way Bill request",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[@title='In Progress'])[1]",
+        "css": "span[title='In Progress']",
+        "text": "In Progress"
+      }
+    },
+    "EWB Close Button": {
+      "name": "EWB Close Button",
+      "description": "Modal close button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Close ']",
+        "text": "Close",
+        "css": "button:has-text('Close')"
+      }
+    },
+    "EWB Waybill Number": {
+      "name": "EWB Waybill Number",
+      "description": "Generated E-Way Bill number display",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[@class='col-6 no-padding feedValue'])[1]",
+        "css": "span.feedValue"
+      }
+    },
+    "EWB Waybill Status": {
+      "name": "EWB Waybill Status",
+      "description": "E-Way Bill Status heading",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' E-Way Bill Status ']",
+        "text": "E-Way Bill Status"
+      }
+    },
+    "EWB Waybill Generated": {
+      "name": "EWB Waybill Generated",
+      "description": "Generated status label",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' Generated ']",
+        "text": "Generated"
+      }
+    },
+    "EWB EBN Label": {
+      "name": "EWB EBN Label",
+      "description": "EBN Number label",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' EBN No: ']",
+        "text": "EBN No:"
+      }
+    },
+    "EWB EBN Number": {
+      "name": "EWB EBN Number",
+      "description": "EBN Number value container",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' EBN No: ']//following::div[@class='col-7 no-padding ni_headerDetailValue']",
+        "css": "div.ni_headerDetailValue"
+      }
+    },
+    "EWB More Actions": {
+      "name": "EWB More Actions",
+      "description": "More options context menu button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' more_vert ']",
+        "css": "mat-icon:has-text('more_vert')",
+        "text": "more_vert"
+      }
+    },
+    "EWB Download Report Button": {
+      "name": "EWB Download Report Button",
+      "description": "Menu button to initiate report download",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[text()='Download Report']",
+        "css": "button:has-text('Download Report')",
+        "text": "Download Report"
+      }
+    },
+    "EWB Consolidate Menu Button": {
+      "name": "EWB Consolidate Menu Button",
+      "description": "Menu button to open Consolidate view",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[text()='Consolidate']",
+        "css": "button:has-text('Consolidate')",
+        "text": "Consolidate"
+      }
+    },
+    "EWB Click Here To Generate Report": {
+      "name": "EWB Click Here To Generate Report",
+      "description": "Trigger to open report generation options",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='Click here to generate reports']",
+        "text": "Click here to generate reports"
+      }
+    },
+    "EWB Calendar From Date": {
+      "name": "EWB Calendar From Date",
+      "description": "First date picker button for From Date",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//mat-datepicker-toggle//button)[1]",
+        "css": "mat-datepicker-toggle button"
+      }
+    },
+    "EWB Calendar To Date": {
+      "name": "EWB Calendar To Date",
+      "description": "Second date picker button for To Date",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//mat-datepicker-toggle//button)[2]",
+        "css": "mat-datepicker-toggle:nth-of-type(2) button"
+      }
+    },
+    "EWB Choose Month and Year": {
+      "name": "EWB Choose Month and Year",
+      "description": "Calendar header button to choose month and year",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[@aria-label='Choose month and year']//span[@class='mdc-button__label']",
+        "css": "button[aria-label='Choose month and year']"
+      }
+    },
+    "EWB Year 2021": {
+      "name": "EWB Year 2021",
+      "description": "Calendar year 2021 cell",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' 2021 ']",
+        "text": "2021"
+      }
+    },
+    "EWB Month Nov": {
+      "name": "EWB Month Nov",
+      "description": "Calendar month NOV cell",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' NOV ']",
+        "text": "NOV"
+      }
+    },
+    "EWB Select Report XLSX": {
+      "name": "EWB Select Report XLSX",
+      "description": "Consolidated XLSX report option",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Conslidated XSLX Report ']",
+        "text": "Conslidated XSLX Report"
+      }
+    },
+    "EWB Submit Button": {
+      "name": "EWB Submit Button",
+      "description": "Form submit button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Submit ']",
+        "text": "Submit"
+      }
+    },
+    "EWB Search Button": {
+      "name": "EWB Search Button",
+      "description": "Search button for report filters",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Search ']",
+        "text": "Search"
+      }
+    },
+    "EWB Reports Downloaded Toast": {
+      "name": "EWB Reports Downloaded Toast",
+      "description": "Toast message indicating report was downloaded",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()='Report has been downloaded. To refer the same reports click']",
+        "text": "Report has been downloaded"
+      }
+    },
+    "EWB Select Extension": {
+      "name": "EWB Select Extension",
+      "description": "Dropdown to select report extension type",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[text()='Select Extension'])[1]",
+        "text": "Select Extension"
+      }
+    },
+    "EWB Download Reports Button": {
+      "name": "EWB Download Reports Button",
+      "description": "Button to trigger report file download",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Download Reports ']",
+        "text": "Download Reports"
+      }
+    },
+    "EWB Select All": {
+      "name": "EWB Select All",
+      "description": "Select all records button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Select All ']",
+        "text": "Select All"
+      }
+    },
+    "EWB Consolidate Now Button": {
+      "name": "EWB Consolidate Now Button",
+      "description": "Consolidate Now primary action button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Consolidate Now ']",
+        "text": "Consolidate Now"
+      }
+    },
+    "EWB Vehicle Number Input": {
+      "name": "EWB Vehicle Number Input",
+      "description": "Transport vehicle number input field",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//input[@name='vehicleNumber']",
+        "css": "input[name='vehicleNumber']"
+      }
+    },
+    "EWB Ship From State": {
+      "name": "EWB Ship From State",
+      "description": "Ship from state dropdown trigger",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[text()='Select State'])[1]",
+        "text": "Select State"
+      }
+    },
+    "EWB Select State Option": {
+      "name": "EWB Select State Option",
+      "description": "State selection option",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Andhra Pradesh ']",
+        "text": "Andhra Pradesh"
+      }
+    },
+    "EWB Ship From Place Input": {
+      "name": "EWB Ship From Place Input",
+      "description": "Ship from city input field",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//input[@name='cityElemName']",
+        "css": "input[name='cityElemName']"
+      }
+    },
+    "EWB Consolidate Action Button": {
+      "name": "EWB Consolidate Action Button",
+      "description": "Final Consolidate action button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()=' Consolidate ']",
+        "text": "Consolidate"
+      }
+    },
+    "EWB Consolidation Successful Banner": {
+      "name": "EWB Consolidation Successful Banner",
+      "description": "Banner confirming consolidation completed",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' Consolidate E-Way bill is generated. Please go to Consolidated E-Way bills section ']",
+        "text": "Consolidate E-Way bill is generated"
+      }
+    },
+    "EWB Reports Dropdown": {
+      "name": "EWB Reports Dropdown",
+      "description": "Reports dropdown trigger",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='Reports']",
+        "text": "Reports"
+      }
+    },
+    "EWB CEWB Invoice Download": {
+      "name": "EWB CEWB Invoice Download",
+      "description": "Cloud download icon for CEWB Invoice",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//*[text()=' cloud_download']",
+        "text": "cloud_download"
+      }
+    },
+    "EWB Download Error Report Button": {
+      "name": "EWB Download Error Report Button",
+      "description": "Download error report action button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[text()='Download Error Report']",
+        "text": "Download Error Report"
+      }
+    },
+    "EWB Error Report Mail Sent": {
+      "name": "EWB Error Report Mail Sent",
+      "description": "Confirmation message that error report was emailed",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='Error report mail sent successfully']",
+        "text": "Error report mail sent successfully"
+      }
+    },
+    "EWB Checkbox": {
+      "name": "EWB Checkbox",
+      "description": "Table row selection checkbox for EWB",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//mat-checkbox[@name='checkEwb'])[3]",
+        "css": "mat-checkbox[name='checkEwb']"
+      }
+    },
+    "EWB JSON Download Button": {
+      "name": "EWB JSON Download Button",
+      "description": "Button to trigger JSON download",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[text()='JSON Download']",
+        "text": "JSON Download"
+      }
+    },
+    "EWB Workflow Actions Button": {
+      "name": "EWB Workflow Actions Button",
+      "description": "Workflow Actions dropdown button with span Actions",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has(span:text-is('Actions')), [role='button']:has(span:text-is('Actions')), span:text-is('Actions')",
+        "xpath": "//button[.//span[normalize-space()='Actions']] | //span[normalize-space()='Actions']",
+        "text": "Actions"
+      }
+    },
+    "EWB Generate Button": {
+      "name": "EWB Generate Button",
+      "description": "Button or menu option to trigger Generate action",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has(span.wf-action-label:has-text('Generate')), [role='menuitem']:has(span.wf-action-label:has-text('Generate')), span.wf-action-label:has-text('Generate'), .wf-action-label",
+        "xpath": "//span[contains(@class, 'wf-action-label') and contains(text(), 'Generate')]/ancestor::*[self::button or self::a or self::li or @role='menuitem' or contains(@class, 'item') or contains(@class, 'action')][1] | //span[contains(@class, 'wf-action-label') and normalize-space()='Generate'] | //button[text()='Generate']",
+        "text": "Generate"
+      }
+    },
+    "EWB Record Checkbox By Title": {
+      "name": "EWB Record Checkbox By Title",
+      "description": "Checkbox for record in list panel matching e-WayBill Number title attribute",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//*[@title='e-WayBill Number: 301010923122']/ancestor::*[contains(@class, 'row') or contains(@class, 'card') or contains(@class, 'item') or self::tr][1]//mat-checkbox",
+        "css": "[title='e-WayBill Number: 301010923122'] mat-checkbox"
+      }
+    },
+    "EWB All Processes Menu": {
+      "name": "EWB All Processes Menu",
+      "description": "Menu option to navigate to All Processes",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[text()=' All Processes '])[1]",
+        "text": "All Processes"
+      }
+    },
+    "EWB View Reports": {
+      "name": "EWB View Reports",
+      "description": "View Reports menu action",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='View Reports']",
+        "text": "View Reports"
+      }
+    },
+    "EWB Reports Link": {
+      "name": "EWB Reports Link",
+      "description": "Reports link in table row",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "span.accordian_body_text[title='Reports']",
+        "xpath": "//span[contains(@class, 'accordian_body_text') and @title='Reports'] | //span[@title='Reports' and contains(@class, 'mat-mdc-menu-trigger')]",
+        "text": "Reports"
+      }
+    },
+    "EWB List Of Report Download Icons": {
+      "name": "EWB List Of Report Download Icons",
+      "description": "Individual report download mat-icons in popup menu",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": ".cdk-overlay-pane mat-icon:has-text('cloud_download'), mat-icon:has-text('cloud_download')",
+        "xpath": "//mat-icon[text()='cloud_download' or normalize-space()='cloud_download'] | //div[@role='menu']//mat-icon[contains(.,'cloud_download')]"
+      }
+    },
+    "EWB View Download Reports Button": {
+      "name": "EWB View Download Reports Button",
+      "description": "Button with title View Download Reports",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "[title='View Download Reports']",
+        "xpath": "//*[@title='View Download Reports']",
+        "text": "View Download Reports"
+      }
+    },
+    "EWB Run Workflow Menu Item": {
+      "name": "EWB Run Workflow Menu Item",
+      "description": "Run Workflow option in More Actions menu",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Run Workflow'), [role='menuitem']:has-text('Run Workflow'), .cdk-overlay-container span:has-text('Run Workflow')",
+        "xpath": "//button[contains(.,'Run Workflow')] | //span[contains(text(),'Run Workflow')] | //*[@role='menuitem'][contains(.,'Run Workflow')]",
+        "text": "Run Workflow"
+      }
+    },
+    "EWB Process Checkbox": {
+      "name": "EWB Process Checkbox",
+      "description": "Process checkbox for row selection in Document Process list",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "input.proc-checkbox, input[type='checkbox'].proc-checkbox",
+        "xpath": "//input[contains(@class, 'proc-checkbox')]"
+      }
+    },
+    "EWB Bulk Workflow Table": {
+      "name": "EWB Bulk Workflow Table",
+      "description": "Bulk workflow table displaying selected records",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "table[aria-describedby='bulkworkflow table']",
+        "xpath": "//table[@aria-describedby='bulkworkflow table']"
+      }
+    },
+    "EWB Bulk Workflow Action Select": {
+      "name": "EWB Bulk Workflow Action Select",
+      "description": "Workflow Action dropdown selector within bulk workflow table",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "table[aria-describedby='bulkworkflow table'] mat-select, mat-select[title='Generate']",
+        "xpath": "//table[@aria-describedby='bulkworkflow table']//mat-select"
+      }
+    },
+    "EWB Bulk Workflow Action Dropdown": {
+      "name": "EWB Bulk Workflow Action Dropdown",
+      "description": "Master Workflow Action dropdown in bulk workflow dialog",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "mat-select[title='Workflow Action'], #mat-select-0, mat-select[aria-label*='Workflow Action']",
+        "xpath": "//mat-select[@title='Workflow Action'] | //mat-select[@id='mat-select-0']"
+      }
+    },
+    "EWB Bulk Workflow Submit Button": {
+      "name": "EWB Bulk Workflow Submit Button",
+      "description": "Submit button on bulk workflow dialog",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has(span.button-text:text-is('Submit')), span.button-text:text-is('Submit'), button:has-text('Submit')",
+        "xpath": "//button[.//span[contains(@class,'button-text') and text()='Submit']] | //button[normalize-space()='Submit']"
+      }
+    },
+    "ERP LevelOne Org": {
+      "name": "ERP LevelOne Org",
+      "description": "Organization navigation icon in header bar",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//img[@alt='enComply']//following::img[1]"
+      }
+    },
+    "ERP LevelOne Search Org": {
+      "name": "ERP LevelOne Search Org",
+      "description": "Search Organization input field",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//input[@data-placeholder='Search Organization']",
+        "css": "input[data-placeholder='Search Organization']"
+      }
+    },
+    "ERP LevelOne Search Tenant": {
+      "name": "ERP LevelOne Search Tenant",
+      "description": "Search Tenant input field",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//input[@data-placeholder='Search Tenant']",
+        "css": "input[data-placeholder='Search Tenant']"
+      }
+    },
+    "ERP LevelOne Apps": {
+      "name": "ERP LevelOne Apps",
+      "description": "Apps navigation icon in header bar",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//img[@alt='enComply']//following::img[2]"
+      }
+    },
+    "ERP LevelOne Search App": {
+      "name": "ERP LevelOne Search App",
+      "description": "Search App input field",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//input[@data-placeholder='Search App']",
+        "css": "input[data-placeholder='Search App']"
+      }
+    },
+    "ERP App Category enInvoice": {
+      "name": "ERP App Category enInvoice",
+      "description": "enInvoice category pill",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[text()=' enInvoice '])[2]",
+        "text": "enInvoice"
+      }
+    },
+    "ERP App Vertical Dots": {
+      "name": "ERP App Vertical Dots",
+      "description": "Card vertical more options menu",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//mat-icon[text()='more_vert']",
+        "text": "more_vert"
+      }
+    },
+    "ERP Process Now Button": {
+      "name": "ERP Process Now Button",
+      "description": "Process Now button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[@title='Process Now']",
+        "css": "button[title='Process Now']"
+      }
+    },
+    "ERP All Processes Button": {
+      "name": "ERP All Processes Button",
+      "description": "All Processes button",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//button[@title='All Processes']",
+        "css": "button[title='All Processes']"
+      }
+    },
+    "ERP File Upload Select": {
+      "name": "ERP File Upload Select",
+      "description": "Transformation dropdown trigger for File Upload",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//div[text()=' File Upload ']//following::span[1]"
+      }
+    },
+    "ERP Search Transformation": {
+      "name": "ERP Search Transformation",
+      "description": "Search field inside transformation dropdown",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//em[text()='--Please select--']//following::input[@data-placeholder='Search']",
+        "css": "input[data-placeholder='Search']"
+      }
+    },
+    "ERP Select Transformation Dropdown": {
+      "name": "ERP Select Transformation Dropdown",
+      "description": "Transformation option item in dropdown",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//mat-option[@class='mat-option mat-focus-indicator ng-star-inserted']",
+        "css": "mat-option"
+      }
+    },
+    "ERP Choose File Button": {
+      "name": "ERP Choose File Button",
+      "description": "Choose file button to attach upload payload",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='Choose File']",
+        "text": "Choose File"
+      }
+    },
+    "ERP Initiate Process Button": {
+      "name": "ERP Initiate Process Button",
+      "description": "Submit button to initiate transformation process",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//span[text()=' Initiate Process '])[1]",
+        "text": "Initiate Process"
+      }
+    },
+    "ERP View Request Icon": {
+      "name": "ERP View Request Icon",
+      "description": "Eye visibility icon to view request details",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//*[text()='visibility'])[1]",
+        "text": "visibility"
+      }
+    },
+    "ERP First Record Row": {
+      "name": "ERP First Record Row",
+      "description": "First invoice item details row",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "(//div[@class='invoiceFeedItem_details row'])[1]",
+        "css": "div.invoiceFeedItem_details"
+      }
+    },
+    "ERP Refresh Button": {
+      "name": "ERP Refresh Button",
+      "description": "Refresh button for invoice list",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[text()='refresh']",
+        "text": "refresh"
+      }
+    },
+    "ERP Refresh Latest Data": {
+      "name": "ERP Refresh Latest Data",
+      "description": "Header button to get latest data",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//span[@title='Click here to get latest data']",
+        "css": "span[title='Click here to get latest data']"
+      }
+    },
+    "ERP Request Log Refresh": {
+      "name": "ERP Request Log Refresh",
+      "description": "Refresh icon inside request logs table",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//mat-icon[text()='refresh']"
+      }
+    },
+    "ERP Request Completed State": {
+      "name": "ERP Request Completed State",
+      "description": "Request Completed badge",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//tbody//tr[1]//td[5]//span[text()=' Request Completed ']",
+        "text": "Request Completed"
+      }
+    },
+    "ERP Request In Progress State": {
+      "name": "ERP Request In Progress State",
+      "description": "In Progress badge in request logs",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//tbody//tr[1]//td[5]//span[text()=' In Progress ']",
+        "text": "In Progress"
+      }
+    },
+    "ERP Request Terminated State": {
+      "name": "ERP Request Terminated State",
+      "description": "Terminated badge in request logs",
+      "component": "OutwardEWayBills",
+      "sensitive": false,
+      "strategies": {
+        "xpath": "//tbody//tr[1]//td[5]//span[text()=' Terminated ']",
+        "text": "Terminated"
+      }
+    },
+    "Invoice Search Input": {
+      "name": "Invoice Search Input",
+      "description": "Invoice search input box",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "input[placeholder*='Search'], input[aria-label*='Search']",
+        "xpath": "//input[contains(@placeholder, 'Search') or contains(@aria-label, 'Search')]"
+      }
+    },
+    "Invoice Search Filter Button": {
+      "name": "Invoice Search Filter Button",
+      "description": "Invoice search filter toggle button",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Filters'), [title='Filters']",
+        "xpath": "//button[contains(., 'Filters')]"
+      }
+    },
+    "Invoice Details Header": {
+      "name": "Invoice Details Header",
+      "description": "Invoice Details accordion or section header",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "div:has-text('Invoice Details')",
+        "xpath": "//div[contains(text(), 'Invoice Details')]"
+      }
+    },
+    "Invoice Processing Green Loader": {
+      "name": "Invoice Processing Green Loader",
+      "description": "Pulsing green dots or spinner animation container",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": ".loaderImageContainer, div.loader, .spinner-border, mat-spinner, div.green-dots",
+        "xpath": "//*[contains(@class, 'loaderImageContainer') or contains(@class, 'loader') or contains(@class, 'spinner')]"
+      }
+    },
+    "Invoice Work Actions Menu": {
+      "name": "Invoice Work Actions Menu",
+      "description": "Work Actions dropdown trigger",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Work Actions'), [title='Work Actions']",
+        "xpath": "//button[contains(., 'Work Actions') or @title='Work Actions']"
+      }
+    },
+    "Invoice Work Action Validate": {
+      "name": "Invoice Work Action Validate",
+      "description": "Validate action inside Work Actions menu",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Validate'), mat-menu-item:has-text('Validate')",
+        "xpath": "//button[contains(., 'Validate')] | //span[contains(text(), 'Validate')]"
+      }
+    },
+    "Invoice Actions Menu": {
+      "name": "Invoice Actions Menu",
+      "description": "Action dropdown trigger button",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Actions'), button:has-text('Action')",
+        "xpath": "//button[contains(., 'Actions') or contains(., 'Action')]"
+      }
+    },
+    "Invoice Action Get Status": {
+      "name": "Invoice Action Get Status",
+      "description": "Get Status action inside Action menu",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "button:has-text('Get Status'), mat-menu-item:has-text('Get Status')",
+        "xpath": "//button[contains(., 'Get Status')] | //span[contains(text(), 'Get Status')]"
+      }
+    },
+    "Invoice Warning Indicator": {
+      "name": "Invoice Warning Indicator",
+      "description": "Warning or error icon button for document response status",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "mat-icon:has-text('warning'), .warning-indicator, button[title*='Warning']",
+        "xpath": "//mat-icon[text()='warning' or text()='error'] | //div[contains(@class, 'warning')]"
+      }
+    },
+    "Invoice Warning Modal Content": {
+      "name": "Invoice Warning Modal Content",
+      "description": "Modal content container showing warning details (e.g. 404)",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "div.warning-modal, mat-dialog-container, div:has-text('Warnings')",
+        "xpath": "//div[contains(text(), 'Warnings') or contains(., 'Get Document Response Failed')]"
+      }
+    },
+    "Invoice Table Header Loader": {
+      "name": "Invoice Table Header Loader",
+      "description": "Loading dots or spinner indicator positioned above or within table headers",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": ".loaderImageContainer, div.green-dots, [class*='loading-dots'], mat-progress-bar, thead .loader, mat-header-row ~ .loader, table tbody ~ .loader",
+        "xpath": "//*[contains(@class, 'loaderImageContainer') or contains(@class, 'green-dots') or contains(@class, 'loading-dots')] | //mat-header-row/preceding-sibling::*[contains(@class, 'loader')] | //thead/..//*[contains(@class, 'loader')]"
+      }
+    },
+    "Assets Tab Filter": {
+      "name": "Assets Tab Filter",
+      "description": "Tab or filter toggle for Assets",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "[role='tab']:has-text('Assets'), button:has-text('Assets'), a:has-text('Assets'), .nav-link:has-text('Assets')",
+        "xpath": "//*[@role='tab'][contains(., 'Assets')] | //button[contains(., 'Assets')] | //a[contains(., 'Assets')]"
+      }
+    },
+    "Assets Search Input": {
+      "name": "Assets Search Input",
+      "description": "Search input box for Assets view",
+      "component": "InvoiceStability",
+      "sensitive": false,
+      "strategies": {
+        "css": "input[placeholder*='Asset'], input[placeholder*='Search transactions'], input[placeholder*='Search']",
+        "xpath": "//input[contains(@placeholder, 'Asset') or contains(@placeholder, 'Search')]"
+      }
+    }
+  }
+}
