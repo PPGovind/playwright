@@ -15,7 +15,7 @@ on:
     - cron: '05 11 * * *' # ~04:35 PM IST (11:05 UTC)
     - cron: '05 12 * * *' # ~05:35 PM IST (12:05 UTC)
 
-  # Optional emergency dispatch override (scheduled runs require no manual input)
+    # Optional emergency dispatch override (scheduled runs require no manual input)
   workflow_dispatch:
     inputs:
       server:
