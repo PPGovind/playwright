@@ -11,8 +11,9 @@ on:
       server:
         description: 'Target server profile (from src/config/servers.json)'
         type: choice
-        default: emg-qa
+        default: 'qa,uat'
         options:
+          - 'qa,uat'
           - emg-qa
           - qa
           - fr.qa
@@ -125,7 +126,7 @@ jobs:
             const rawVarServers = (process.env.VAR_SERVERS || "").trim();
 
             let servers;
-            const source = rawCustom || rawInputServer || rawVarServers || "emg-qa";
+            const source = rawCustom || rawInputServer || rawVarServers || "qa,uat";
             if (source === "all-qa") {
               servers = ["emg-qa", "qa", "fr.qa", "sa.qa"];
             } else if (source.startsWith("[")) {
@@ -134,7 +135,7 @@ jobs:
               servers = source.split(",").map((s) => s.trim()).filter(Boolean);
             }
             if (!Array.isArray(servers) || servers.length === 0) {
-              servers = ["emg-qa"];
+              servers = ["qa", "uat"];
             }
 
             const grep =
@@ -248,6 +249,8 @@ jobs:
           QA_APP_PASSWORD: ${{ secrets.QA_APP_PASSWORD }}
           QA_SECURITY_ANSWER_1: ${{ secrets.QA_SECURITY_ANSWER_1 }}
           QA_SECURITY_ANSWER_2: ${{ secrets.QA_SECURITY_ANSWER_2 }}
+          QA_EWB_ORG_NAME: ${{ vars.QA_EWB_ORG_NAME }}
+          QA_EWB_TENANT: ${{ vars.QA_EWB_TENANT }}
           FR_QA_APP_USERNAME: ${{ secrets.FR_QA_APP_USERNAME }}
           FR_QA_APP_PASSWORD: ${{ secrets.FR_QA_APP_PASSWORD }}
           FR_QA_SECURITY_ANSWER_1: ${{ secrets.FR_QA_SECURITY_ANSWER_1 }}
@@ -260,6 +263,8 @@ jobs:
           UAT_APP_PASSWORD: ${{ secrets.UAT_APP_PASSWORD }}
           UAT_SECURITY_ANSWER_1: ${{ secrets.UAT_SECURITY_ANSWER_1 }}
           UAT_SECURITY_ANSWER_2: ${{ secrets.UAT_SECURITY_ANSWER_2 }}
+          UAT_EWB_ORG_NAME: ${{ vars.UAT_EWB_ORG_NAME }}
+          UAT_EWB_TENANT: ${{ vars.UAT_EWB_TENANT }}
           FR_UAT_APP_USERNAME: ${{ secrets.FR_UAT_APP_USERNAME }}
           FR_UAT_APP_PASSWORD: ${{ secrets.FR_UAT_APP_PASSWORD }}
           SA_UAT_APP_USERNAME: ${{ secrets.SA_UAT_APP_USERNAME }}
