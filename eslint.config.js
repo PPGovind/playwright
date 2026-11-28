@@ -40,6 +40,8 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
+      // Allow intentional empty catch blocks (e.g. best-effort diagnostic logging).
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
 
@@ -52,6 +54,12 @@ export default tseslint.config(
       // Assertions are encapsulated in Page Object `expect*` helpers, which
       // this rule cannot statically see - it would false-positive on POM tests.
       'playwright/expect-expect': 'off',
+      // Existing E2E/POM suites intentionally use these patterns for ERP UI stability and step grouping.
+      'playwright/no-wait-for-timeout': 'off',
+      'playwright/no-force-option': 'off',
+      'playwright/no-networkidle': 'off',
+      'playwright/no-conditional-in-test': 'off',
+      'playwright/no-nested-step': 'off',
     },
   },
 
