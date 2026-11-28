@@ -3,9 +3,9 @@ name: Playwright Tests
 # ── When this pipeline runs ───────────────────────────────────────────────
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
   # Manual run from the Actions tab with a suite + browser picker.
   workflow_dispatch:
     inputs:
