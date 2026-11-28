@@ -240,6 +240,27 @@ export function formatWebhookPayload(
   return { text: parts.join('\n') };
 }
 
+/**
+ * Derives a valid GitHub Pages Allure report URL safely across all triggers
+ * (including `schedule` events where `github.event.repository` is undefined).
+ */
+export function buildAllurePagesUrl({
+  explicitUrl = '',
+  repository = '',
+  repositoryOwner = '',
+} = {}) {
+  const trimmed = explicitUrl.trim();
+  if (trimmed && !trimmed.includes('//regression-report')) {
+    return trimmed;
+  }
+  const [ownerFromRepo = '', repoName = ''] = repository.trim().split('/');
+  const owner = repositoryOwner.trim() || ownerFromRepo;
+  if (owner && repoName) {
+    return `https://${owner}.github.io/${repoName}/regression-report/`;
+  }
+  return '';
+}
+
 function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log(
@@ -268,7 +289,11 @@ function main() {
       process.env.GITHUB_RUN_ID
         ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
         : '',
-    allureUrl: process.env.ALLURE_PAGES_URL || '',
+    allureUrl: buildAllurePagesUrl({
+      explicitUrl: process.env.ALLURE_PAGES_URL || '',
+      repository: process.env.GITHUB_REPOSITORY || '',
+      repositoryOwner: process.env.GITHUB_REPOSITORY_OWNER || '',
+    }),
     skippedServers: process.env.SKIPPED_SERVERS || '',
   };
 

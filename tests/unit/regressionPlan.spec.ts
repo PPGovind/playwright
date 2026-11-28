@@ -14,6 +14,7 @@ import {
   aggregateServerResults,
   formatMarkdownSummary,
   formatWebhookPayload,
+  buildAllurePagesUrl,
 } from '../../scripts/publishRegressionSummary.js';
 
 test.describe('Dynamic Scheduled Regression Plan & Summary Unit Suite', () => {
@@ -196,5 +197,22 @@ test.describe('Dynamic Scheduled Regression Plan & Summary Unit Suite', () => {
     });
     expect(webhook.text).toContain('19/20 passed');
     expect(webhook.text).toContain('qa: 9/10 passed');
+  });
+
+  test('derives valid Allure Pages URL safely on schedule events', () => {
+    expect(
+      buildAllurePagesUrl({
+        repository: 'PPGovind/playwright',
+        repositoryOwner: 'PPGovind',
+      }),
+    ).toBe('https://PPGovind.github.io/playwright/regression-report/');
+
+    expect(
+      buildAllurePagesUrl({
+        explicitUrl: 'https://PPGovind.github.io//regression-report/',
+        repository: 'PPGovind/playwright',
+        repositoryOwner: 'PPGovind',
+      }),
+    ).toBe('https://PPGovind.github.io/playwright/regression-report/');
   });
 });
