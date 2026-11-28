@@ -315,7 +315,7 @@ jobs:
 
       - name: Upload Playwright & User-Friendly HTML Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-regression-report-${{ matrix.server }}-attempt-${{ github.run_attempt }}
           path: |
@@ -326,7 +326,7 @@ jobs:
 
       - name: Upload Test JSON Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results-${{ matrix.server }}-attempt-${{ github.run_attempt }}
           path: test-results/
@@ -335,7 +335,7 @@ jobs:
 
       - name: Upload Allure Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results-${{ matrix.server }}-attempt-${{ github.run_attempt }}
           path: allure-results/
@@ -431,7 +431,7 @@ jobs:
 
       - name: Upload consolidated daily report bundle
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-regression-reports-run-${{ github.run_number }}
           path: |
@@ -444,7 +444,7 @@ jobs:
 
       - name: Upload notification payload artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: regression-summary-payload
           path: consolidated-summary/
