@@ -15,7 +15,7 @@ on:
     - cron: '05 11 * * *' # ~04:35 PM IST (11:05 UTC)
     - cron: '05 12 * * *' # ~05:35 PM IST (12:05 UTC)
 
-  # Optional emergency dispatch override (scheduled runs require no manual input)
+    # Optional emergency dispatch override (scheduled runs require no manual input)
   workflow_dispatch:
     inputs:
       server:
@@ -127,16 +127,16 @@ jobs:
           VAR_SOFT_FAIL: ${{ vars.REGRESSION_SOFT_FAIL }}
           INCLUDE_LIVE: ${{ vars.REGRESSION_INCLUDE_LIVE }}
           # Non-sensitive boolean flags indicating whether server secrets exist
-          HAS_FALLBACK_CREDS: ${{ secrets.APP_USERNAME != '' && secrets.APP_PASSWORD != '' }}
-          HAS_QA_CREDS: ${{ secrets.QA_APP_USERNAME != '' && secrets.QA_APP_PASSWORD != '' }}
-          HAS_FR_QA_CREDS: ${{ secrets.FR_QA_APP_USERNAME != '' && secrets.FR_QA_APP_PASSWORD != '' }}
-          HAS_SA_QA_CREDS: ${{ secrets.SA_QA_APP_USERNAME != '' && secrets.SA_QA_APP_PASSWORD != '' }}
-          HAS_EMG_QA_CREDS: ${{ secrets.EMG_QA_APP_USERNAME != '' && secrets.EMG_QA_APP_PASSWORD != '' }}
-          HAS_UAT_CREDS: ${{ secrets.UAT_APP_USERNAME != '' && secrets.UAT_APP_PASSWORD != '' }}
-          HAS_FR_UAT_CREDS: ${{ secrets.FR_UAT_APP_USERNAME != '' && secrets.FR_UAT_APP_PASSWORD != '' }}
-          HAS_SA_UAT_CREDS: ${{ secrets.SA_UAT_APP_USERNAME != '' && secrets.SA_UAT_APP_PASSWORD != '' }}
-          HAS_EMG_UAT_CREDS: ${{ secrets.EMG_UAT_APP_USERNAME != '' && secrets.EMG_UAT_APP_PASSWORD != '' }}
-          HAS_LIVE_CREDS: ${{ secrets.LIVE_APP_USERNAME != '' && secrets.LIVE_APP_PASSWORD != '' }}
+          HAS_FALLBACK_CREDS: ${{ format('{0}', secrets.APP_USERNAME) != '' && format('{0}', secrets.APP_PASSWORD) != '' }}
+          HAS_QA_CREDS: ${{ format('{0}', secrets.QA_APP_USERNAME) != '' && format('{0}', secrets.QA_APP_PASSWORD) != '' }}
+          HAS_FR_QA_CREDS: ${{ format('{0}', secrets.FR_QA_APP_USERNAME) != '' && format('{0}', secrets.FR_QA_APP_PASSWORD) != '' }}
+          HAS_SA_QA_CREDS: ${{ format('{0}', secrets.SA_QA_APP_USERNAME) != '' && format('{0}', secrets.SA_QA_APP_PASSWORD) != '' }}
+          HAS_EMG_QA_CREDS: ${{ format('{0}', secrets.EMG_QA_APP_USERNAME) != '' && format('{0}', secrets.EMG_QA_APP_PASSWORD) != '' }}
+          HAS_UAT_CREDS: ${{ format('{0}', secrets.UAT_APP_USERNAME) != '' && format('{0}', secrets.UAT_APP_PASSWORD) != '' }}
+          HAS_FR_UAT_CREDS: ${{ format('{0}', secrets.FR_UAT_APP_USERNAME) != '' && format('{0}', secrets.FR_UAT_APP_PASSWORD) != '' }}
+          HAS_SA_UAT_CREDS: ${{ format('{0}', secrets.SA_UAT_APP_USERNAME) != '' && format('{0}', secrets.SA_UAT_APP_PASSWORD) != '' }}
+          HAS_EMG_UAT_CREDS: ${{ format('{0}', secrets.EMG_UAT_APP_USERNAME) != '' && format('{0}', secrets.EMG_UAT_APP_PASSWORD) != '' }}
+          HAS_LIVE_CREDS: ${{ format('{0}', secrets.LIVE_APP_USERNAME) != '' && format('{0}', secrets.LIVE_APP_PASSWORD) != '' }}
         run: node scripts/resolveRegressionPlan.js
 
   # ---------------------------------------------------------------------------
@@ -324,14 +324,21 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: Upload Test JSON & Allure Results
+      - name: Upload Test JSON Results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-test-results-${{ matrix.server }}-attempt-${{ github.run_attempt }}
-          path: |
-            test-results/
-            allure-results/
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.server }}-attempt-${{ github.run_attempt }}
+          path: allure-results/
           retention-days: 14
           if-no-files-found: ignore
 
@@ -365,26 +372,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download test & Allure results from all servers
+      - name: Download test JSON results from all servers
         uses: actions/download-artifact@v4
         with:
           pattern: playwright-test-results-*
           path: downloaded-results
+
+      - name: Download and merge Allure results from all servers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          merge-multiple: true
+          path: allure-results
 
       - name: Download Playwright & user-friendly HTML reports
         uses: actions/download-artifact@v4
         with:
           pattern: playwright-regression-report-*
           path: downloaded-html-reports
-
-      - name: Merge Allure results across servers
-        shell: bash
-        run: |
-          mkdir -p allure-results
-          find downloaded-results -type d -name "allure-results" | while read -r dir; do
-            cp -rn "$dir"/* allure-results/ 2>/dev/null || cp -r "$dir"/* allure-results/ 2>/dev/null || true
-          done
-          echo "Merged Allure result files: $(find allure-results -type f | wc -l)"
 
       - name: Restore historical Allure trends from gh-pages
         uses: actions/checkout@v4
@@ -402,6 +407,7 @@ jobs:
           fi
 
       - name: Generate consolidated Allure reports (multi-file & standalone)
+        continue-on-error: true
         shell: bash
         env:
           SERVER: ${{ join(fromJSON(needs.prepare.outputs.servers_matrix), ',') }}
@@ -415,10 +421,12 @@ jobs:
           npx allure generate allure-results --single-file --clean -o allure-report-single
 
       - name: Publish consolidated executive summary & webhook payload
+        if: always()
         shell: bash
         env:
           SKIPPED_SERVERS: ${{ needs.prepare.outputs.skipped_servers }}
-          ALLURE_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/regression-report/
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: node scripts/publishRegressionSummary.js downloaded-results
 
       - name: Upload consolidated daily report bundle

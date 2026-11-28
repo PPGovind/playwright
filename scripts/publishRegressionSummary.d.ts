@@ -50,3 +50,9 @@ export function formatWebhookPayload(
     trigger?: string;
   },
 ): { text: string };
+
+export function buildAllurePagesUrl(options?: {
+  explicitUrl?: string;
+  repository?: string;
+  repositoryOwner?: string;
+}): string;
