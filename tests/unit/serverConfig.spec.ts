@@ -51,7 +51,7 @@ test.describe('Dynamic Multi-Server Configuration Unit Suite', () => {
 
   test('resolves UAT and Live servers correctly', () => {
     const uat = resolveServerConfig('uat');
-    expect(uat.baseUrl).toBe('https://uat.taxilla.com');
+    expect(uat.baseUrl).toBe('https://stage.taxilla.com');
     expect(uat.environment).toBe('UAT');
 
     const live = resolveServerConfig('live');

@@ -1,0 +1,500 @@
+#-------------------------------------------------------------------------------#
+#                Daily Scheduled Dynamic Regression & Reporting                 #
+#-------------------------------------------------------------------------------#
+
+name: Regression
+
+on:
+  # Fully automated daily scheduled execution (IST converted to UTC, +5m offset
+  # to avoid GitHub Actions top-of-hour / half-hour queue congestion)
+  schedule:
+    - cron: '35 2 * * *' # ~08:05 AM IST (02:35 UTC)
+    - cron: '35 5 * * *' # ~11:05 AM IST (05:35 UTC)
+    - cron: '05 7 * * *' # ~12:35 PM IST (07:05 UTC)
+    - cron: '35 9 * * *' # ~03:05 PM IST (09:35 UTC)
+    - cron: '05 11 * * *' # ~04:35 PM IST (11:05 UTC)
+    - cron: '05 12 * * *' # ~05:35 PM IST (12:05 UTC)
+
+  # Optional emergency dispatch override (scheduled runs require no manual input)
+  workflow_dispatch:
+    inputs:
+      server:
+        description: 'Target server profile (from src/config/servers.json or auto)'
+        type: choice
+        default: auto
+        options:
+          - auto
+          - 'qa,uat'
+          - emg-qa
+          - qa
+          - fr.qa
+          - sa.qa
+          - uat
+          - fr.uat
+          - sa.uat
+          - emg-uat
+          - live
+          - all-qa
+          - all-uat
+          - all
+      custom_server:
+        description: 'Optional override: comma-separated servers (e.g. emg-qa,qa), *.qa/*.uat, or URL'
+        type: string
+        default: ''
+      grep:
+        description: 'Test tag/title filter (leave blank for all tests)'
+        type: string
+        default: '@regression'
+      project:
+        description: 'Playwright project'
+        type: choice
+        default: chromium
+        options:
+          - chromium
+          - unit
+          - visual
+          - all
+      workers:
+        description: 'Parallel workers (keep 1 when tests mutate shared Excel files)'
+        type: choice
+        default: '1'
+        options:
+          - '1'
+          - '2'
+          - '4'
+      retries:
+        description: 'Test retries on failure'
+        type: choice
+        default: '2'
+        options:
+          - '0'
+          - '1'
+          - '2'
+
+# Isolate scheduled runs by run_id so back-to-back IST windows never block or cancel each other
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'schedule' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Stage 1: Dynamically resolve server matrix, credentials & runtime options
+  # ---------------------------------------------------------------------------
+  prepare:
+    name: Resolve Dynamic Execution Plan
+    runs-on: ubuntu-latest
+    outputs:
+      servers_matrix: ${{ steps.resolve.outputs.servers_matrix }}
+      has_servers: ${{ steps.resolve.outputs.has_servers }}
+      execution_mode: ${{ steps.resolve.outputs.execution_mode }}
+      skipped_servers: ${{ steps.resolve.outputs.skipped_servers }}
+      grep: ${{ steps.resolve.outputs.grep }}
+      project: ${{ steps.resolve.outputs.project }}
+      workers: ${{ steps.resolve.outputs.workers }}
+      retries: ${{ steps.resolve.outputs.retries }}
+      browser: ${{ steps.resolve.outputs.browser }}
+      soft_fail: ${{ steps.resolve.outputs.soft_fail }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Resolve dynamic execution matrix
+        id: resolve
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SERVER: ${{ github.event.inputs.server }}
+          INPUT_CUSTOM_SERVER: ${{ github.event.inputs.custom_server }}
+          INPUT_GREP: ${{ github.event.inputs.grep }}
+          INPUT_PROJECT: ${{ github.event.inputs.project }}
+          INPUT_WORKERS: ${{ github.event.inputs.workers }}
+          INPUT_RETRIES: ${{ github.event.inputs.retries }}
+          VAR_SERVERS: ${{ vars.REGRESSION_SERVERS }}
+          VAR_GREP: ${{ vars.REGRESSION_GREP }}
+          VAR_PROJECT: ${{ vars.REGRESSION_PROJECT }}
+          VAR_WORKERS: ${{ vars.REGRESSION_WORKERS }}
+          VAR_RETRIES: ${{ vars.REGRESSION_RETRIES }}
+          VAR_SOFT_FAIL: ${{ vars.REGRESSION_SOFT_FAIL }}
+          INCLUDE_LIVE: ${{ vars.REGRESSION_INCLUDE_LIVE }}
+          # Non-sensitive boolean flags indicating whether server secrets exist
+          HAS_FALLBACK_CREDS: ${{ secrets.APP_USERNAME != '' && secrets.APP_PASSWORD != '' }}
+          HAS_QA_CREDS: ${{ secrets.QA_APP_USERNAME != '' && secrets.QA_APP_PASSWORD != '' }}
+          HAS_FR_QA_CREDS: ${{ secrets.FR_QA_APP_USERNAME != '' && secrets.FR_QA_APP_PASSWORD != '' }}
+          HAS_SA_QA_CREDS: ${{ secrets.SA_QA_APP_USERNAME != '' && secrets.SA_QA_APP_PASSWORD != '' }}
+          HAS_EMG_QA_CREDS: ${{ secrets.EMG_QA_APP_USERNAME != '' && secrets.EMG_QA_APP_PASSWORD != '' }}
+          HAS_UAT_CREDS: ${{ secrets.UAT_APP_USERNAME != '' && secrets.UAT_APP_PASSWORD != '' }}
+          HAS_FR_UAT_CREDS: ${{ secrets.FR_UAT_APP_USERNAME != '' && secrets.FR_UAT_APP_PASSWORD != '' }}
+          HAS_SA_UAT_CREDS: ${{ secrets.SA_UAT_APP_USERNAME != '' && secrets.SA_UAT_APP_PASSWORD != '' }}
+          HAS_EMG_UAT_CREDS: ${{ secrets.EMG_UAT_APP_USERNAME != '' && secrets.EMG_UAT_APP_PASSWORD != '' }}
+          HAS_LIVE_CREDS: ${{ secrets.LIVE_APP_USERNAME != '' && secrets.LIVE_APP_PASSWORD != '' }}
+        run: node scripts/resolveRegressionPlan.js
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Execute Playwright regression per dynamically resolved server
+  # ---------------------------------------------------------------------------
+  regression:
+    name: Playwright Regression (${{ matrix.server }})
+    needs: prepare
+    if: needs.prepare.outputs.has_servers == 'true'
+    runs-on: ${{ vars.REGRESSION_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    continue-on-error: ${{ needs.prepare.outputs.soft_fail == 'true' }}
+
+    permissions:
+      contents: read
+      checks: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ${{ fromJSON(needs.prepare.outputs.servers_matrix) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies (with retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if npm ci; then
+              exit 0
+            fi
+            echo "npm ci failed (attempt $attempt/3); retrying in 10s..."
+            sleep 10
+          done
+          exit 1
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ needs.prepare.outputs.browser }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers (with retry)
+        if: needs.prepare.outputs.execution_mode == 'e2e'
+        shell: bash
+        env:
+          TARGET_BROWSER_MODE: ${{ needs.prepare.outputs.browser }}
+        run: |
+          if [ "$TARGET_BROWSER_MODE" = "all" ]; then
+            TARGET_BROWSER=""
+          else
+            TARGET_BROWSER="$TARGET_BROWSER_MODE"
+          fi
+          for attempt in 1 2 3; do
+            if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+              npx playwright install-deps $TARGET_BROWSER && exit 0
+            else
+              npx playwright install --with-deps $TARGET_BROWSER && exit 0
+            fi
+            echo "Playwright install failed (attempt $attempt/3); retrying in 15s..."
+            sleep 15
+          done
+          exit 1
+
+      - name: Probe target server health
+        if: needs.prepare.outputs.execution_mode == 'e2e'
+        shell: bash
+        env:
+          TARGET_SERVER: ${{ matrix.server }}
+        run: |
+          BASE_URL=$(node -e '
+            const fs = require("node:fs");
+            const servers = JSON.parse(fs.readFileSync("src/config/servers.json", "utf8"));
+            const key = (process.env.TARGET_SERVER || "qa").trim().toLowerCase();
+            if (servers[key]?.baseUrl) {
+              console.log(servers[key].baseUrl);
+            } else if (/^https?:\/\//i.test(key)) {
+              console.log(key);
+            } else {
+              console.log(`https://${key}.taxilla.com`);
+            }
+          ')
+          echo "Probing $BASE_URL..."
+          for attempt in 1 2 3; do
+            STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$BASE_URL" || echo "000")
+            if [ "$STATUS" != "000" ] && [ "$STATUS" -lt 500 ]; then
+              echo "Server $TARGET_SERVER ($BASE_URL) responded with HTTP $STATUS."
+              exit 0
+            fi
+            echo "Health probe attempt $attempt/3 returned HTTP $STATUS; waiting 10s..."
+            sleep 10
+          done
+          echo "::warning::Server $TARGET_SERVER ($BASE_URL) did not return <500 during pre-flight; proceeding with Playwright retries."
+
+      - name: Run Regression Tests (${{ matrix.server }})
+        shell: bash
+        env:
+          CI: true
+          NO_AUTO_OPEN: true
+          SKIP_ALLURE_GENERATE: true
+          SERVER: ${{ matrix.server }}
+          TARGET_SERVER: ${{ matrix.server }}
+          EXECUTION_MODE: ${{ needs.prepare.outputs.execution_mode }}
+          RUN_ID: RUN-${{ github.run_number }}-${{ github.run_attempt }}-${{ matrix.server }}
+          # Fallback credentials
+          APP_USERNAME: ${{ secrets.APP_USERNAME }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          SECURITY_ANSWER_1: ${{ secrets.SECURITY_ANSWER_1 }}
+          SECURITY_ANSWER_2: ${{ secrets.SECURITY_ANSWER_2 }}
+          # Server-specific credentials mapped from GitHub Secrets
+          EMG_QA_APP_USERNAME: ${{ secrets.EMG_QA_APP_USERNAME }}
+          EMG_QA_APP_PASSWORD: ${{ secrets.EMG_QA_APP_PASSWORD }}
+          EMG_QA_SECURITY_ANSWER_1: ${{ secrets.EMG_QA_SECURITY_ANSWER_1 }}
+          EMG_QA_SECURITY_ANSWER_2: ${{ secrets.EMG_QA_SECURITY_ANSWER_2 }}
+          EMG_QA_EWB_ORG_NAME: ${{ vars.EMG_QA_EWB_ORG_NAME }}
+          EMG_QA_EWB_TENANT: ${{ vars.EMG_QA_EWB_TENANT }}
+          QA_APP_USERNAME: ${{ secrets.QA_APP_USERNAME }}
+          QA_APP_PASSWORD: ${{ secrets.QA_APP_PASSWORD }}
+          QA_SECURITY_ANSWER_1: ${{ secrets.QA_SECURITY_ANSWER_1 }}
+          QA_SECURITY_ANSWER_2: ${{ secrets.QA_SECURITY_ANSWER_2 }}
+          QA_EWB_ORG_NAME: ${{ vars.QA_EWB_ORG_NAME }}
+          QA_EWB_TENANT: ${{ vars.QA_EWB_TENANT }}
+          FR_QA_APP_USERNAME: ${{ secrets.FR_QA_APP_USERNAME }}
+          FR_QA_APP_PASSWORD: ${{ secrets.FR_QA_APP_PASSWORD }}
+          FR_QA_SECURITY_ANSWER_1: ${{ secrets.FR_QA_SECURITY_ANSWER_1 }}
+          FR_QA_SECURITY_ANSWER_2: ${{ secrets.FR_QA_SECURITY_ANSWER_2 }}
+          SA_QA_APP_USERNAME: ${{ secrets.SA_QA_APP_USERNAME }}
+          SA_QA_APP_PASSWORD: ${{ secrets.SA_QA_APP_PASSWORD }}
+          SA_QA_SECURITY_ANSWER_1: ${{ secrets.SA_QA_SECURITY_ANSWER_1 }}
+          SA_QA_SECURITY_ANSWER_2: ${{ secrets.SA_QA_SECURITY_ANSWER_2 }}
+          UAT_APP_USERNAME: ${{ secrets.UAT_APP_USERNAME }}
+          UAT_APP_PASSWORD: ${{ secrets.UAT_APP_PASSWORD }}
+          UAT_SECURITY_ANSWER_1: ${{ secrets.UAT_SECURITY_ANSWER_1 }}
+          UAT_SECURITY_ANSWER_2: ${{ secrets.UAT_SECURITY_ANSWER_2 }}
+          UAT_EWB_ORG_NAME: ${{ vars.UAT_EWB_ORG_NAME }}
+          UAT_EWB_TENANT: ${{ vars.UAT_EWB_TENANT }}
+          FR_UAT_APP_USERNAME: ${{ secrets.FR_UAT_APP_USERNAME }}
+          FR_UAT_APP_PASSWORD: ${{ secrets.FR_UAT_APP_PASSWORD }}
+          SA_UAT_APP_USERNAME: ${{ secrets.SA_UAT_APP_USERNAME }}
+          SA_UAT_APP_PASSWORD: ${{ secrets.SA_UAT_APP_PASSWORD }}
+          EMG_UAT_APP_USERNAME: ${{ secrets.EMG_UAT_APP_USERNAME }}
+          EMG_UAT_APP_PASSWORD: ${{ secrets.EMG_UAT_APP_PASSWORD }}
+          LIVE_APP_USERNAME: ${{ secrets.LIVE_APP_USERNAME }}
+          LIVE_APP_PASSWORD: ${{ secrets.LIVE_APP_PASSWORD }}
+          GREP_FILTER: ${{ needs.prepare.outputs.grep }}
+          TARGET_PROJECT: ${{ needs.prepare.outputs.project }}
+          TARGET_WORKERS: ${{ needs.prepare.outputs.workers }}
+          TARGET_RETRIES: ${{ needs.prepare.outputs.retries }}
+        run: |
+          if [ "${EXECUTION_MODE}" = "non-e2e-fallback" ]; then
+            echo "::warning::No E2E server credentials configured; executing credential-free unit suite fallback."
+            npx playwright test --project=unit --workers="${TARGET_WORKERS}" --retries="${TARGET_RETRIES}"
+            exit $?
+          fi
+
+          ARGS=("--workers=${TARGET_WORKERS}" "--retries=${TARGET_RETRIES}")
+          if [ -n "${GREP_FILTER}" ]; then
+            ARGS+=("--grep" "${GREP_FILTER}")
+          fi
+          if [ "${TARGET_PROJECT}" != "all" ]; then
+            ARGS+=("--project=${TARGET_PROJECT}")
+          fi
+          echo "Executing: npx playwright test ${ARGS[*]} (SERVER=${SERVER})"
+          npx playwright test "${ARGS[@]}"
+
+      - name: Upload Playwright & User-Friendly HTML Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-regression-report-${{ matrix.server }}-attempt-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            playwright-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload Test JSON & Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results-${{ matrix.server }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/
+            allure-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Consolidate Multi-Server Reports, Generate Allure & Publish Trends
+  # ---------------------------------------------------------------------------
+  publish-reports:
+    name: Consolidate & Publish Reports
+    needs: [prepare, regression]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java 17 (for Allure CLI)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download test & Allure results from all servers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-test-results-*
+          path: downloaded-results
+
+      - name: Download Playwright & user-friendly HTML reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-regression-report-*
+          path: downloaded-html-reports
+
+      - name: Merge Allure results across servers
+        shell: bash
+        run: |
+          mkdir -p allure-results
+          find downloaded-results -type d -name "allure-results" | while read -r dir; do
+            cp -rn "$dir"/* allure-results/ 2>/dev/null || cp -r "$dir"/* allure-results/ 2>/dev/null || true
+          done
+          echo "Merged Allure result files: $(find allure-results -type f | wc -l)"
+
+      - name: Restore historical Allure trends from gh-pages
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Carry over previous trend history
+        shell: bash
+        run: |
+          mkdir -p allure-report/history
+          if [ -d gh-pages/regression-report/history ]; then
+            cp -r gh-pages/regression-report/history/* allure-report/history/ || true
+          fi
+
+      - name: Generate consolidated Allure reports (multi-file & standalone)
+        shell: bash
+        env:
+          SERVER: ${{ join(fromJSON(needs.prepare.outputs.servers_matrix), ',') }}
+          RUN_ID: RUN-${{ github.run_number }}-${{ github.run_attempt }}
+        run: |
+          if [ -z "$(ls -A allure-results 2>/dev/null)" ]; then
+            echo "No allure-results produced; skipping Allure HTML generation."
+            exit 0
+          fi
+          node scripts/allureManager.js generate
+          npx allure generate allure-results --single-file --clean -o allure-report-single
+
+      - name: Publish consolidated executive summary & webhook payload
+        shell: bash
+        env:
+          SKIPPED_SERVERS: ${{ needs.prepare.outputs.skipped_servers }}
+          ALLURE_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/regression-report/
+        run: node scripts/publishRegressionSummary.js downloaded-results
+
+      - name: Upload consolidated daily report bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-regression-reports-run-${{ github.run_number }}
+          path: |
+            consolidated-summary/
+            downloaded-html-reports/
+            allure-report/
+            allure-report-single/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload notification payload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-summary-payload
+          path: consolidated-summary/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Deploy consolidated Allure report to GitHub Pages
+        if: hashFiles('allure-report/index.html') != ''
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-report
+          destination_dir: regression-report
+          keep_files: true
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Automated Slack / Teams Notifications (Always on schedule/failure)
+  # ---------------------------------------------------------------------------
+  notify:
+    name: Send Automated Notifications
+    needs: [prepare, regression, publish-reports]
+    if: always() && (needs.regression.result == 'failure' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download consolidated notification payload
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: regression-summary-payload
+          path: consolidated-summary
+
+      - name: Send Slack notification (if configured)
+        if: always()
+        shell: bash
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ] || [ ! -f consolidated-summary/webhook-payload.json ]; then
+            echo "Slack webhook not configured or payload missing; skipping."
+            exit 0
+          fi
+          curl -sS -X POST -H 'Content-type: application/json' \
+            --data-binary @consolidated-summary/webhook-payload.json \
+            "$SLACK_WEBHOOK_URL"
+
+      - name: Send Teams notification (if configured)
+        if: always()
+        shell: bash
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          if [ -z "$TEAMS_WEBHOOK_URL" ] || [ ! -f consolidated-summary/webhook-payload.json ]; then
+            echo "Teams webhook not configured or payload missing; skipping."
+            exit 0
+          fi
+          curl -sS -X POST -H 'Content-type: application/json' \
+            --data-binary @consolidated-summary/webhook-payload.json \
+            "$TEAMS_WEBHOOK_URL"
