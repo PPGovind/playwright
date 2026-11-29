@@ -105,6 +105,28 @@ test.describe('Dynamic Scheduled Regression Plan & Summary Unit Suite', () => {
     expect(plan.softFail).toBe(true);
   });
 
+  test('dynamically resolves servers from SERVER_CREDENTIALS_JSON without hardcoded flags', () => {
+    const plan = resolveRegressionPlan({
+      registeredServers,
+      envMap: {
+        EVENT_NAME: 'schedule',
+        SERVER_CREDENTIALS_JSON: JSON.stringify({
+          'fr.qa': { username: 'u1', password: 'p1' },
+          'emg-uat': { username: 'u2', password: 'p2' },
+          'sa.qa': { username: '', password: 'p3' },
+        }),
+        VAR_SOFT_FAIL: 'true',
+      },
+    });
+
+    expect(plan.executionMode).toBe('e2e');
+    expect(plan.serversMatrix).toEqual(['fr.qa', 'emg-uat']);
+    expect(plan.softFail).toBe(true);
+    expect(plan.skippedServers).toContain(
+      'sa.qa (no server-specific secret configured)',
+    );
+  });
+
   test('CLI writes GitHub Actions outputs cleanly', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reg-plan-'));
     const outFile = path.join(tmpDir, 'github_output.txt');

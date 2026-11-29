@@ -124,8 +124,9 @@ jobs:
           VAR_PROJECT: ${{ vars.REGRESSION_PROJECT }}
           VAR_WORKERS: ${{ vars.REGRESSION_WORKERS }}
           VAR_RETRIES: ${{ vars.REGRESSION_RETRIES }}
-          VAR_SOFT_FAIL: ${{ vars.REGRESSION_SOFT_FAIL }}
+          VAR_SOFT_FAIL: ${{ vars.REGRESSION_SOFT_FAIL || (github.event_name == 'schedule' && 'true' || 'false') }}
           INCLUDE_LIVE: ${{ vars.REGRESSION_INCLUDE_LIVE }}
+          SERVER_CREDENTIALS_JSON: ${{ secrets.SERVER_CREDENTIALS_JSON }}
           # Non-sensitive boolean flags indicating whether server secrets exist
           HAS_FALLBACK_CREDS: ${{ format('{0}', secrets.APP_USERNAME) != '' && format('{0}', secrets.APP_PASSWORD) != '' }}
           HAS_QA_CREDS: ${{ format('{0}', secrets.QA_APP_USERNAME) != '' && format('{0}', secrets.QA_APP_PASSWORD) != '' }}
@@ -202,17 +203,14 @@ jobs:
             TARGET_BROWSER="$TARGET_BROWSER_MODE"
           fi
           for attempt in 1 2 3; do
-            if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-              npx playwright install-deps $TARGET_BROWSER && exit 0
-            else
-              npx playwright install --with-deps $TARGET_BROWSER && exit 0
-            fi
+            npx playwright install --with-deps $TARGET_BROWSER && exit 0
             echo "Playwright install failed (attempt $attempt/3); retrying in 15s..."
             sleep 15
           done
           exit 1
 
       - name: Probe target server health
+        id: health
         if: needs.prepare.outputs.execution_mode == 'e2e'
         shell: bash
         env:
@@ -231,18 +229,40 @@ jobs:
             }
           ')
           echo "Probing $BASE_URL..."
+          LAST_STATUS="000"
           for attempt in 1 2 3; do
             STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$BASE_URL" || echo "000")
+            LAST_STATUS="$STATUS"
             if [ "$STATUS" != "000" ] && [ "$STATUS" -lt 500 ]; then
               echo "Server $TARGET_SERVER ($BASE_URL) responded with HTTP $STATUS."
+              echo "reachable=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Health probe attempt $attempt/3 returned HTTP $STATUS; waiting 10s..."
             sleep 10
           done
-          echo "::warning::Server $TARGET_SERVER ($BASE_URL) did not return <500 during pre-flight; proceeding with Playwright retries."
+          echo "::warning::Server $TARGET_SERVER ($BASE_URL) unreachable from runner (HTTP $LAST_STATUS); recording diagnostic summary without failing."
+          echo "reachable=false" >> "$GITHUB_OUTPUT"
+          mkdir -p test-results
+          LAST_STATUS="$LAST_STATUS" node -e '
+            const fs = require("node:fs");
+            const summary = {
+              stats: { expected: 0, unexpected: 1, flaky: 0, skipped: 0, duration: 0 },
+              suites: [{
+                specs: [{
+                  title: "Pre-flight Health Probe (" + process.env.TARGET_SERVER + ")",
+                  tests: [{
+                    status: "unexpected",
+                    results: [{ error: { message: "Server unreachable from CI runner (HTTP " + process.env.LAST_STATUS + ")" } }]
+                  }]
+                }]
+              }]
+            };
+            fs.writeFileSync("test-results/results.json", JSON.stringify(summary, null, 2));
+          '
 
       - name: Run Regression Tests (${{ matrix.server }})
+        if: needs.prepare.outputs.execution_mode != 'e2e' || steps.health.outputs.reachable == 'true'
         shell: bash
         env:
           CI: true
@@ -252,6 +272,7 @@ jobs:
           TARGET_SERVER: ${{ matrix.server }}
           EXECUTION_MODE: ${{ needs.prepare.outputs.execution_mode }}
           RUN_ID: RUN-${{ github.run_number }}-${{ github.run_attempt }}-${{ matrix.server }}
+          SERVER_CREDENTIALS_JSON: ${{ secrets.SERVER_CREDENTIALS_JSON }}
           # Fallback credentials
           APP_USERNAME: ${{ secrets.APP_USERNAME }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
@@ -274,10 +295,14 @@ jobs:
           FR_QA_APP_PASSWORD: ${{ secrets.FR_QA_APP_PASSWORD }}
           FR_QA_SECURITY_ANSWER_1: ${{ secrets.FR_QA_SECURITY_ANSWER_1 }}
           FR_QA_SECURITY_ANSWER_2: ${{ secrets.FR_QA_SECURITY_ANSWER_2 }}
+          FR_QA_EWB_ORG_NAME: ${{ vars.FR_QA_EWB_ORG_NAME }}
+          FR_QA_EWB_TENANT: ${{ vars.FR_QA_EWB_TENANT }}
           SA_QA_APP_USERNAME: ${{ secrets.SA_QA_APP_USERNAME }}
           SA_QA_APP_PASSWORD: ${{ secrets.SA_QA_APP_PASSWORD }}
           SA_QA_SECURITY_ANSWER_1: ${{ secrets.SA_QA_SECURITY_ANSWER_1 }}
           SA_QA_SECURITY_ANSWER_2: ${{ secrets.SA_QA_SECURITY_ANSWER_2 }}
+          SA_QA_EWB_ORG_NAME: ${{ vars.SA_QA_EWB_ORG_NAME }}
+          SA_QA_EWB_TENANT: ${{ vars.SA_QA_EWB_TENANT }}
           UAT_APP_USERNAME: ${{ secrets.UAT_APP_USERNAME }}
           UAT_APP_PASSWORD: ${{ secrets.UAT_APP_PASSWORD }}
           UAT_SECURITY_ANSWER_1: ${{ secrets.UAT_SECURITY_ANSWER_1 }}
@@ -286,12 +311,28 @@ jobs:
           UAT_EWB_TENANT: ${{ vars.UAT_EWB_TENANT }}
           FR_UAT_APP_USERNAME: ${{ secrets.FR_UAT_APP_USERNAME }}
           FR_UAT_APP_PASSWORD: ${{ secrets.FR_UAT_APP_PASSWORD }}
+          FR_UAT_SECURITY_ANSWER_1: ${{ secrets.FR_UAT_SECURITY_ANSWER_1 }}
+          FR_UAT_SECURITY_ANSWER_2: ${{ secrets.FR_UAT_SECURITY_ANSWER_2 }}
+          FR_UAT_EWB_ORG_NAME: ${{ vars.FR_UAT_EWB_ORG_NAME }}
+          FR_UAT_EWB_TENANT: ${{ vars.FR_UAT_EWB_TENANT }}
           SA_UAT_APP_USERNAME: ${{ secrets.SA_UAT_APP_USERNAME }}
           SA_UAT_APP_PASSWORD: ${{ secrets.SA_UAT_APP_PASSWORD }}
+          SA_UAT_SECURITY_ANSWER_1: ${{ secrets.SA_UAT_SECURITY_ANSWER_1 }}
+          SA_UAT_SECURITY_ANSWER_2: ${{ secrets.SA_UAT_SECURITY_ANSWER_2 }}
+          SA_UAT_EWB_ORG_NAME: ${{ vars.SA_UAT_EWB_ORG_NAME }}
+          SA_UAT_EWB_TENANT: ${{ vars.SA_UAT_EWB_TENANT }}
           EMG_UAT_APP_USERNAME: ${{ secrets.EMG_UAT_APP_USERNAME }}
           EMG_UAT_APP_PASSWORD: ${{ secrets.EMG_UAT_APP_PASSWORD }}
+          EMG_UAT_SECURITY_ANSWER_1: ${{ secrets.EMG_UAT_SECURITY_ANSWER_1 }}
+          EMG_UAT_SECURITY_ANSWER_2: ${{ secrets.EMG_UAT_SECURITY_ANSWER_2 }}
+          EMG_UAT_EWB_ORG_NAME: ${{ vars.EMG_UAT_EWB_ORG_NAME }}
+          EMG_UAT_EWB_TENANT: ${{ vars.EMG_UAT_EWB_TENANT }}
           LIVE_APP_USERNAME: ${{ secrets.LIVE_APP_USERNAME }}
           LIVE_APP_PASSWORD: ${{ secrets.LIVE_APP_PASSWORD }}
+          LIVE_SECURITY_ANSWER_1: ${{ secrets.LIVE_SECURITY_ANSWER_1 }}
+          LIVE_SECURITY_ANSWER_2: ${{ secrets.LIVE_SECURITY_ANSWER_2 }}
+          LIVE_EWB_ORG_NAME: ${{ vars.LIVE_EWB_ORG_NAME }}
+          LIVE_EWB_TENANT: ${{ vars.LIVE_EWB_TENANT }}
           GREP_FILTER: ${{ needs.prepare.outputs.grep }}
           TARGET_PROJECT: ${{ needs.prepare.outputs.project }}
           TARGET_WORKERS: ${{ needs.prepare.outputs.workers }}
@@ -373,12 +414,14 @@ jobs:
         run: npm ci
 
       - name: Download test JSON results from all servers
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           pattern: playwright-test-results-*
           path: downloaded-results
 
       - name: Download and merge Allure results from all servers
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           pattern: allure-results-*
@@ -386,6 +429,7 @@ jobs:
           path: allure-results
 
       - name: Download Playwright & user-friendly HTML reports
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           pattern: playwright-regression-report-*

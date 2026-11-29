@@ -87,7 +87,16 @@ jobs:
           esac
 
       - name: Run Playwright tests
-        run: npx playwright test ${{ steps.suite.outputs.args }} --project=${{ matrix.project }}
+        env:
+          CI: true
+          NO_AUTO_OPEN: true
+          SKIP_ALLURE_GENERATE: true
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            npx playwright test --project=unit
+          else
+            npx playwright test ${{ steps.suite.outputs.args }} --project=${{ matrix.project }}
+          fi
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}

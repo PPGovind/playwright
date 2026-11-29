@@ -12,6 +12,20 @@ if (!fs.existsSync('.auth')) {
  * Isolated per server target to prevent cross-server session contamination.
  */
 const authFile = env.authFile;
+const isCI = Boolean(process.env.CI);
+const desktopViewportConfig = isCI
+  ? {
+      viewport: { width: 1920, height: 1080 },
+      launchOptions: {
+        args: ['--window-size=1920,1080'],
+      },
+    }
+  : {
+      viewport: null,
+      launchOptions: {
+        args: ['--start-maximized', '--window-size=1920,1080'],
+      },
+    };
 
 /**
  * Central Playwright configuration.
@@ -101,10 +115,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     actionTimeout: env.defaultTimeout,
     navigationTimeout: env.navigationTimeout,
-    viewport: null,
-    launchOptions: {
-      args: ['--start-maximized', '--window-size=1920,1080'],
-    },
+    ...desktopViewportConfig,
   },
 
   projects: [
@@ -113,10 +124,7 @@ export default defineConfig({
       name: 'setup-chromium',
       testMatch: /.*\.setup\.ts/,
       use: {
-        viewport: null,
-        launchOptions: {
-          args: ['--start-maximized', '--window-size=1920,1080'],
-        },
+        ...desktopViewportConfig,
       },
     },
 
@@ -126,10 +134,7 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup-chromium'],
       use: {
-        viewport: null,
-        launchOptions: {
-          args: ['--start-maximized', '--window-size=1920,1080'],
-        },
+        ...desktopViewportConfig,
         storageState: authFile,
       },
       testIgnore: [/visual\//, /unit\//, /.*\.setup\.ts/],

@@ -54,14 +54,33 @@ export function toServerEnvPrefix(serverKey) {
 export function detectConfiguredCredentials(envMap, registeredKeys) {
   const configuredServerKeys = new Set();
 
+  const jsonCreds = {};
+  const rawJson = envMap.SERVER_CREDENTIALS_JSON?.trim();
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          jsonCreds[k.trim().toLowerCase()] = v;
+        }
+      }
+    } catch {
+      // Ignore malformed JSON here so fallback checks still execute safely
+    }
+  }
+
   for (const key of registeredKeys) {
     const prefix = toServerEnvPrefix(key);
     const hasFlag = envMap[`HAS_${prefix}_CREDS`] === 'true';
     const hasPair =
       Boolean(envMap[`${prefix}_APP_USERNAME`]?.trim()) &&
       Boolean(envMap[`${prefix}_APP_PASSWORD`]?.trim());
+    const jsonEntry = jsonCreds[key.trim().toLowerCase()];
+    const hasJsonPair =
+      Boolean(jsonEntry?.username?.trim()) &&
+      Boolean(jsonEntry?.password?.trim());
 
-    if (hasFlag || hasPair) {
+    if (hasFlag || hasPair || hasJsonPair) {
       configuredServerKeys.add(key);
     }
   }

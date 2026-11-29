@@ -97,15 +97,40 @@ const envOverrides = {
   },
 };
 
+interface ServerJsonCredentials {
+  username?: string;
+  password?: string;
+  securityAnswer1?: string;
+  securityAnswer2?: string;
+  orgName?: string;
+  tenant?: string;
+}
+
+function getJsonServerCredentials(
+  serverKey: string,
+): ServerJsonCredentials | undefined {
+  const raw = process.env.SERVER_CREDENTIALS_JSON?.trim();
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, ServerJsonCredentials>;
+    const normalized = serverKey.trim().toLowerCase();
+    return parsed[serverKey] ?? parsed[normalized];
+  } catch {
+    return undefined;
+  }
+}
+
 const resolvedServer: ResolvedServerConfig = resolveServerConfig(
   activeServerKey,
   envOverrides,
 );
 
-// Resolve credentials: check server-specific environment variables first, then default vars
+// Resolve credentials: check server-specific env vars, then SERVER_CREDENTIALS_JSON, then default vars
 const creds = resolvedServer.credentials;
+const jsonCreds = getJsonServerCredentials(resolvedServer.serverKey);
 const resolvedUsername = (
   (creds?.usernameEnv ? process.env[creds.usernameEnv] : undefined) ||
+  jsonCreds?.username ||
   process.env.APP_USERNAME ||
   process.env.SAUCE_USERNAME ||
   ''
@@ -113,6 +138,7 @@ const resolvedUsername = (
 
 const resolvedPassword = (
   (creds?.passwordEnv ? process.env[creds.passwordEnv] : undefined) ||
+  jsonCreds?.password ||
   process.env.APP_PASSWORD ||
   process.env.SAUCE_PASSWORD ||
   ''
@@ -122,6 +148,7 @@ const resolvedSecAnswer1 = (
   (creds?.securityAnswer1Env
     ? process.env[creds.securityAnswer1Env]
     : undefined) ||
+  jsonCreds?.securityAnswer1 ||
   process.env.SECURITY_ANSWER_1 ||
   'test'
 ).trim();
@@ -130,6 +157,7 @@ const resolvedSecAnswer2 = (
   (creds?.securityAnswer2Env
     ? process.env[creds.securityAnswer2Env]
     : undefined) ||
+  jsonCreds?.securityAnswer2 ||
   process.env.SECURITY_ANSWER_2 ||
   'test'
 ).trim();
@@ -142,6 +170,7 @@ const resolvedOrgName = (
   (creds?.orgNameEnv ? process.env[creds.orgNameEnv] : undefined) ||
   process.env[`${serverPrefix}_EWB_ORG_NAME`] ||
   process.env[`${serverPrefix}_ORG_NAME`] ||
+  jsonCreds?.orgName ||
   process.env.EWB_ORG_NAME ||
   resolvedServer.orgName ||
   'Autotest'
@@ -151,6 +180,7 @@ const resolvedTenant = (
   (creds?.tenantEnv ? process.env[creds.tenantEnv] : undefined) ||
   process.env[`${serverPrefix}_EWB_TENANT`] ||
   process.env[`${serverPrefix}_TENANT`] ||
+  jsonCreds?.tenant ||
   process.env.EWB_TENANT ||
   resolvedServer.tenant ||
   'Autotest'

@@ -491,21 +491,35 @@ export class OutwardEWayBills extends BasePage {
 
     this.bulkWorkflowTable = page
       .locator(l['EWB Bulk Workflow Table'].strategies.css)
-      .or(page.locator(`xpath=${l['EWB Bulk Workflow Table'].strategies.xpath}`))
+      .or(
+        page.locator(`xpath=${l['EWB Bulk Workflow Table'].strategies.xpath}`),
+      )
       .first();
 
     this.bulkWorkflowSelects = page
       .locator(l['EWB Bulk Workflow Action Select'].strategies.css)
-      .or(page.locator(`xpath=${l['EWB Bulk Workflow Action Select'].strategies.xpath}`));
+      .or(
+        page.locator(
+          `xpath=${l['EWB Bulk Workflow Action Select'].strategies.xpath}`,
+        ),
+      );
 
     this.bulkWorkflowActionDropdown = page
       .locator(l['EWB Bulk Workflow Action Dropdown'].strategies.css)
-      .or(page.locator(`xpath=${l['EWB Bulk Workflow Action Dropdown'].strategies.xpath}`))
+      .or(
+        page.locator(
+          `xpath=${l['EWB Bulk Workflow Action Dropdown'].strategies.xpath}`,
+        ),
+      )
       .first();
 
     this.bulkWorkflowSubmitButton = page
       .locator(l['EWB Bulk Workflow Submit Button'].strategies.css)
-      .or(page.locator(`xpath=${l['EWB Bulk Workflow Submit Button'].strategies.xpath}`))
+      .or(
+        page.locator(
+          `xpath=${l['EWB Bulk Workflow Submit Button'].strategies.xpath}`,
+        ),
+      )
       .first();
 
     // Reports Capsule & Detailed Reports elements
@@ -513,7 +527,11 @@ export class OutwardEWayBills extends BasePage {
       .locator('span.reportsText')
       .or(page.locator('div.reportsCapsuleMenu'))
       .or(page.locator('[title="Reports"]'))
-      .or(page.locator('xpath=//span[contains(@class,"reportsText") and text()="Reports"]'))
+      .or(
+        page.locator(
+          'xpath=//span[contains(@class,"reportsText") and text()="Reports"]',
+        ),
+      )
       .first();
 
     this.reportsSearchInput = page
@@ -524,31 +542,61 @@ export class OutwardEWayBills extends BasePage {
 
     this.regenerateReportIcon = page
       .locator('span.chain-action[title="Re-generate Detailed Report(PDF)"]')
-      .or(page.locator('span.material-icons.chain-action:has-text("autorenew")'))
+      .or(
+        page.locator('span.material-icons.chain-action:has-text("autorenew")'),
+      )
       .or(page.locator('[title*="Re-generate Detailed Report"]'))
-      .or(page.locator('xpath=//span[contains(@class,"chain-action") and contains(@title,"Re-generate")]'))
+      .or(
+        page.locator(
+          'xpath=//span[contains(@class,"chain-action") and contains(@title,"Re-generate")]',
+        ),
+      )
       .first();
 
     this.detailedReportDownloadIcon = page
       .locator('span.material-icons.trans-action[title*="-detailed.pdf"]')
       .or(page.locator('span.trans-action:has-text("download")'))
       .or(page.locator('[title*="detailed.pdf"]'))
-      .or(page.locator('xpath=//span[contains(@class,"trans-action") and contains(text(),"download")]'))
+      .or(
+        page.locator(
+          'xpath=//span[contains(@class,"trans-action") and contains(text(),"download")]',
+        ),
+      )
       .first();
 
     this.downloadSelectedMenuItem = page
-      .locator('.cdk-overlay-container [role="menuitem"]:has-text("Download (Selected)")')
-      .or(page.locator('.cdk-overlay-container button:has-text("Download (Selected)")'))
-      .or(page.locator('.cdk-overlay-container span:has-text("Download (Selected)")'))
-      .or(page.locator('xpath=//button[contains(.,"Download (Selected)")] | //span[contains(text(),"Download (Selected)")]'))
+      .locator(
+        '.cdk-overlay-container [role="menuitem"]:has-text("Download (Selected)")',
+      )
+      .or(
+        page.locator(
+          '.cdk-overlay-container button:has-text("Download (Selected)")',
+        ),
+      )
+      .or(
+        page.locator(
+          '.cdk-overlay-container span:has-text("Download (Selected)")',
+        ),
+      )
+      .or(
+        page.locator(
+          'xpath=//button[contains(.,"Download (Selected)")] | //span[contains(text(),"Download (Selected)")]',
+        ),
+      )
       .first();
 
     this.initiateBulkDownloadButton = page
-      .locator('span.button-text:text-is("Initiate"), span.button-text:has-text("Initiate")')
+      .locator(
+        'span.button-text:text-is("Initiate"), span.button-text:has-text("Initiate")',
+      )
       .or(page.locator('button:has(span.button-text:text-is("Initiate"))'))
       .or(page.locator('button:has-text("Initiate"):not([role="combobox"])'))
       .or(page.locator('[role="button"]:has-text("Initiate")'))
-      .or(page.locator('xpath=//span[contains(@class,"button-text") and normalize-space()="Initiate"]'))
+      .or(
+        page.locator(
+          'xpath=//span[contains(@class,"button-text") and normalize-space()="Initiate"]',
+        ),
+      )
       .or(page.locator('xpath=//button[normalize-space()="Initiate"]'))
       .first();
   }
@@ -561,12 +609,13 @@ export class OutwardEWayBills extends BasePage {
    * Waits for Angular loader overlay to detach or hide.
    */
   async waitForLoader(timeout = env.navigationTimeout): Promise<void> {
-    const loader = this.page.locator(
-      '.loaderImageContainer, loader, div.loader, .spinner-border, [popover="manual"]',
-    );
+    const loader = this.page
+      .locator('.loaderImageContainer, loader, div.loader, .spinner-border')
+      .filter({ visible: true })
+      .first();
     try {
-      if (await loader.first().isVisible({ timeout: 1500 })) {
-        await loader.first().waitFor({ state: 'hidden', timeout });
+      if (await loader.isVisible()) {
+        await loader.waitFor({ state: 'hidden', timeout });
       }
     } catch {
       // Loader didn't appear or already hidden
@@ -709,6 +758,7 @@ export class OutwardEWayBills extends BasePage {
     const categoryLocator = this.page
       .locator(`xpath=(//span[text()='${category}'])[2]`)
       .or(this.page.getByText(category.trim(), { exact: false }))
+      .filter({ visible: true })
       .first();
 
     if (await categoryLocator.isVisible({ timeout: 2000 }).catch(() => false)) {
@@ -721,6 +771,7 @@ export class OutwardEWayBills extends BasePage {
         `xpath=//*[text()="${appName}"]/ancestor::*[contains(@class,"card") or contains(@class,"item") or self::div][1]//button | //*[text()="${appName}"]/..//button`,
       )
       .or(this.appVerticalDots)
+      .filter({ visible: true })
       .first();
 
     await cardMenuButton.waitFor({
@@ -734,6 +785,7 @@ export class OutwardEWayBills extends BasePage {
       .getByRole('button', { name: 'Process Now', exact: false })
       .or(this.page.locator('button:has-text("Process Now")'))
       .or(this.processNowButton)
+      .filter({ visible: true })
       .first();
 
     await procBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
@@ -803,6 +855,16 @@ export class OutwardEWayBills extends BasePage {
     return true;
   }
 
+  private getTransformationSelectLocator(): Locator {
+    return this.page
+      .locator(
+        'mat-select[placeholder*="Transformation" i], mat-select[aria-label*="Transformation" i], mat-select[formcontrolname*="transformation" i], [role="combobox"]:has-text("Select Transformation")',
+      )
+      .or(this.page.getByText('Select Transformation', { exact: false }))
+      .filter({ visible: true })
+      .first();
+  }
+
   /**
    * Clicks on the New Process button and selects File Upload to open the File Upload dialog.
    */
@@ -810,67 +872,81 @@ export class OutwardEWayBills extends BasePage {
     await this.waitForLoader();
     await this.page.waitForLoadState('domcontentloaded');
 
-    // 1. Check if a standalone "New Process" or "NEW" button exists (e.g. on transactions table)
     const newProcessBtn = this.page
-      .getByRole('button', { name: 'NEW', exact: true })
-      .or(this.page.getByRole('button', { name: 'New Process', exact: false }))
-      .or(
-        this.page.locator(
-          'button:has-text("NEW"), button:has-text("New Process"), button[title="New Process"], #newProcessBtn',
-        ),
+      .locator(
+        'button:has-text("NEW"), button:has-text("New Process"), button[title="New Process"], #newProcessBtn',
       )
+      .filter({ visible: true })
       .first();
 
-    if (await newProcessBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await newProcessBtn.click({ force: true }).catch(async () => {
-        await this.waitForLoader();
-        await newProcessBtn.click({ force: true });
-      });
-      await this.waitForLoader();
-    }
-
-    // 2. Locate the "File Upload" button / tab
     const fileUploadBtn = this.page
       .locator(
-        'xpath=//*[text()="File Upload" or contains(text(),"File Upload")]',
+        'button:has-text("File Upload"), [role="button"]:has-text("File Upload"), [role="menuitem"]:has-text("File Upload"), button[title="File Upload"], span.button-text:has-text("File Upload")',
       )
-      .or(this.page.locator('span.button-text:has-text("File Upload")'))
-      .or(this.page.getByRole('button', { name: 'File Upload', exact: true }))
-      .or(this.page.locator('button:has-text("File Upload")'))
-      .or(
-        this.page.getByRole('menuitem', { name: 'File Upload', exact: false }),
-      )
-      .or(this.page.locator('button[title="File Upload"]'))
+      .filter({ visible: true })
       .first();
+
+    // Poll until either File Upload is already visible or + NEW appears and opens Create New Transaction
+    const deadline = Date.now() + env.navigationTimeout;
+    while (Date.now() < deadline) {
+      await this.waitForLoader();
+      if (await fileUploadBtn.isVisible({ timeout: 500 }).catch(() => false)) {
+        break;
+      }
+      if (await newProcessBtn.isVisible({ timeout: 500 }).catch(() => false)) {
+        await newProcessBtn.click({ force: true }).catch(() => {});
+        await this.waitForLoader();
+        if (
+          await fileUploadBtn.isVisible({ timeout: 2500 }).catch(() => false)
+        ) {
+          break;
+        }
+      }
+      await this.page.waitForTimeout(500);
+    }
 
     await fileUploadBtn.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
 
-    // 3. Click File Upload button
-    await fileUploadBtn.click({ force: true });
-    await this.page.waitForTimeout(600);
-    await this.waitForLoader();
-
-    // 4. Verify that File Upload view / Select Transformation is active
-    const transformationTrigger = this.page
-      .getByRole('combobox', { name: 'Select Transformation', exact: false })
-      .or(this.page.getByText('Select Transformation', { exact: false }))
-      .or(this.page.locator('mat-select[placeholder*="Transformation" i]'))
-      .or(this.fileUploadDropdown)
-      .first();
-
-    const isSwitched = await transformationTrigger
-      .isVisible({ timeout: 3000 })
-      .catch(() => false);
-    if (!isSwitched) {
-      await fileUploadBtn
-        .evaluate((el) => (el as HTMLElement).click())
-        .catch(() => {});
-      await this.page.waitForTimeout(600);
+    // Retry switching to File Upload because Angular hydration on the default Manual tab can ignore or reset an early click
+    const transformationTrigger = this.getTransformationSelectLocator();
+    for (let attempt = 0; attempt < 5; attempt++) {
       await this.waitForLoader();
+      await fileUploadBtn.scrollIntoViewIfNeeded().catch(() => {});
+
+      if (attempt < 2) {
+        await fileUploadBtn.click({ timeout: 5000 }).catch(async () => {
+          await fileUploadBtn.click({ force: true }).catch(() => {});
+        });
+      } else {
+        await fileUploadBtn.click({ force: true }).catch(() => {});
+        await fileUploadBtn
+          .evaluate((el) => (el as HTMLElement).click())
+          .catch(() => {});
+      }
+
+      const becameVisible = await transformationTrigger
+        .waitFor({ state: 'visible', timeout: 3000 })
+        .then(() => true)
+        .catch(() => false);
+
+      if (becameVisible) {
+        await this.page.waitForTimeout(800);
+        if (await transformationTrigger.isVisible().catch(() => false)) {
+          return true;
+        }
+      }
+
+      await this.page.waitForTimeout(500);
     }
+
+    await this.waitForLoader();
+    await transformationTrigger.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
 
     return true;
   }
@@ -881,47 +957,42 @@ export class OutwardEWayBills extends BasePage {
   async selectTransformation(
     transformation = EWB_DATA.transformationName,
   ): Promise<boolean> {
-    const transformationSelect = this.page
-      .getByRole('combobox', { name: 'Select Transformation', exact: false })
-      .or(this.page.getByText('Select Transformation', { exact: false }))
-      .or(
-        this.page.locator(
-          'mat-select[placeholder*="Transformation" i], mat-select[aria-label*="Transformation" i], mat-select[formcontrolname*="transformation" i]',
-        ),
-      )
-      .or(this.fileUploadDropdown)
-      .first();
+    const transformationSelect = this.getTransformationSelectLocator();
 
-    // If File Upload view is not yet active, ensure File Upload tab was clicked
-    if (
-      !(await transformationSelect
-        .isVisible({ timeout: 2000 })
-        .catch(() => false))
-    ) {
-      const fileUploadBtn = this.page
-        .locator(
-          'xpath=//*[text()="File Upload" or contains(text(),"File Upload")]',
-        )
-        .first();
-      if (await fileUploadBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await fileUploadBtn.click({ force: true });
-        await this.page.waitForTimeout(600);
-      }
+    // Ensure the File Upload tab stays active before interacting with the transformation dropdown
+    const isSelectReady = await transformationSelect
+      .waitFor({ state: 'visible', timeout: 4000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!isSelectReady) {
+      await this.openFileUploadDialog();
     }
 
     await transformationSelect.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
-    await transformationSelect.click({ force: true });
-    await this.page.waitForTimeout(600);
+    await transformationSelect.click({ timeout: 5000 }).catch(async () => {
+      if (!(await transformationSelect.isVisible().catch(() => false))) {
+        await this.openFileUploadDialog();
+      }
+      await transformationSelect.click({ force: true });
+    });
+
+    const anyOption = this.page
+      .locator('.cdk-overlay-container mat-option, mat-option, [role="option"]')
+      .filter({ visible: true })
+      .first();
+    await anyOption
+      .waitFor({ state: 'visible', timeout: 5000 })
+      .catch(() => {});
 
     // If search input exists inside transformation overlay panel
     const searchBox = this.page
       .locator(
         '.cdk-overlay-container input, input[data-placeholder="Search"], input[placeholder*="Search" i]',
       )
-      .or(this.searchTransformationInput)
+      .filter({ visible: true })
       .first();
 
     if (await searchBox.isVisible({ timeout: 2000 }).catch(() => false)) {
@@ -936,19 +1007,27 @@ export class OutwardEWayBills extends BasePage {
     const matchedOption = this.page
       .locator('.cdk-overlay-container mat-option, mat-option, [role="option"]')
       .filter({ hasText: termRegex })
+      .filter({ visible: true })
       .first();
 
     const fallbackOption = this.page
       .locator('.cdk-overlay-container mat-option, mat-option, [role="option"]')
       .filter({ hasText: /e-?waybill/i })
+      .filter({ visible: true })
       .first();
 
-    if ((await matchedOption.count()) > 0) {
+    if (await matchedOption.isVisible({ timeout: 3000 }).catch(() => false)) {
       await matchedOption.scrollIntoViewIfNeeded().catch(() => {});
       await matchedOption.click({ force: true });
-    } else if ((await fallbackOption.count()) > 0) {
+    } else if (
+      await fallbackOption.isVisible({ timeout: 2000 }).catch(() => false)
+    ) {
       await fallbackOption.scrollIntoViewIfNeeded().catch(() => {});
       await fallbackOption.click({ force: true });
+    } else {
+      throw new Error(
+        `Transformation option matching "${transformation}" was not found in the dropdown.`,
+      );
     }
 
     await this.page.waitForTimeout(600);
@@ -1065,13 +1144,16 @@ export class OutwardEWayBills extends BasePage {
         }),
       )
       .or(this.initiateProcessButton)
+      .filter({ visible: true })
       .first();
 
     await initiateBtn.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
-    await initiateBtn.click({ force: true });
+    await initiateBtn.click({ timeout: 5000 }).catch(async () => {
+      await initiateBtn.click({ force: true });
+    });
     return true;
   }
 
@@ -1092,6 +1174,7 @@ export class OutwardEWayBills extends BasePage {
       .locator(
         'mat-snack-bar-container, simple-snack-bar, .toast-success, [role="alert"]:has-text("success"), span:has-text("initiated successfully")',
       )
+      .filter({ visible: true })
       .first();
 
     const isToastVisible = await toastSuccess
@@ -1107,6 +1190,7 @@ export class OutwardEWayBills extends BasePage {
     const viewBtn = this.viewRequestIcon
       .or(this.page.getByRole('button', { name: 'visibility' }))
       .or(this.page.locator('mat-icon:has-text("visibility")'))
+      .filter({ visible: true })
       .first();
 
     const hasViewBtn = await viewBtn
@@ -1404,7 +1488,9 @@ export class OutwardEWayBills extends BasePage {
           'xpath=(//*[contains(@title, "e-WayBill") or contains(@title, "e-waybill") or contains(@title, "E-Way Bill")]/ancestor::*[contains(@class, "invoiceFeedItem") or contains(@class, "row") or contains(@class, "card") or self::tr][1]//mat-checkbox)[1]',
         ),
       )
-      .or(firstRecordRow.locator('mat-checkbox, input[type="checkbox"]').first())
+      .or(
+        firstRecordRow.locator('mat-checkbox, input[type="checkbox"]').first(),
+      )
       .or(this.page.locator('mat-checkbox[name="checkEwb"]').first())
       .or(this.tableCheckbox)
       .first();
@@ -1431,9 +1517,7 @@ export class OutwardEWayBills extends BasePage {
     return true;
   }
 
-  async selectRecordCheckboxByTitle(
-    recordTitle?: string,
-  ): Promise<boolean> {
+  async selectRecordCheckboxByTitle(recordTitle?: string): Promise<boolean> {
     return await this.selectRecordInListPanel(recordTitle);
   }
 
@@ -1480,19 +1564,19 @@ export class OutwardEWayBills extends BasePage {
   }
 
   async verifyErrorReportMail(): Promise<boolean> {
-    const confirmation = this.errorReportMailSentConfirmation
-      .or(
-        this.page.locator(
-          'mat-snack-bar-container, simple-snack-bar, .toast-success, [role="alert"]',
-        ),
+    const confirmation = this.page
+      .locator(
+        'mat-snack-bar-container, simple-snack-bar, .mat-mdc-snack-bar-container, .toast-success, [role="alert"]',
       )
       .or(this.page.getByText('Error report mail sent', { exact: false }))
       .or(this.page.getByText('mail sent successfully', { exact: false }))
+      .or(this.errorReportMailSentConfirmation)
+      .filter({ visible: true })
       .first();
 
     await confirmation.waitFor({
       state: 'visible',
-      timeout: env.defaultTimeout,
+      timeout: 30_000,
     });
     return await confirmation.isVisible();
   }
@@ -1541,20 +1625,19 @@ export class OutwardEWayBills extends BasePage {
   async openMoreActionsMenu(): Promise<void> {
     await this.waitForLoader();
     const moreBtn = this.page
-      .locator('[title="More Actions"], [aria-label="More Actions"]')
-      .or(this.page.locator('lucide-icon[name="ellipsis-vertical"]'))
-      .or(
-        this.page.locator(
-          'div.icon-action-btn:has(lucide-icon[name="ellipsis-vertical"])',
-        ),
+      .locator(
+        '[title="More Actions"], [aria-label="More Actions"], lucide-icon[name="ellipsis-vertical"], div.icon-action-btn:has(lucide-icon[name="ellipsis-vertical"]), mat-icon:has-text("more_vert")',
       )
-      .or(this.moreActionsButton)
+      .filter({ visible: true })
       .first();
 
     await moreBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await moreBtn.click();
+    await moreBtn.click({ force: true });
     await this.page
-      .locator('.cdk-overlay-container, [role="menu"]')
+      .locator(
+        '.cdk-overlay-container [role="menu"], .cdk-overlay-pane, [role="menu"]',
+      )
+      .filter({ visible: true })
       .first()
       .waitFor({
         state: 'visible',
@@ -1595,30 +1678,75 @@ export class OutwardEWayBills extends BasePage {
 
   async navigateToDownloadReport(): Promise<boolean> {
     await this.openMoreActionsMenu();
+    await this.page.waitForTimeout(400);
 
     const downloadBtn = this.page
-      .locator('.cdk-overlay-container')
-      .getByText('Download Report', { exact: true })
-      .or(
-        this.page.locator(
-          '.cdk-overlay-container button:has-text("Download Report"), .cdk-overlay-container span:has-text("Download Report")',
-        ),
+      .locator(
+        '.cdk-overlay-container [role="menuitem"], .cdk-overlay-container button',
       )
+      .filter({ hasText: /^\s*Download Report\s*$/i })
       .or(
-        this.page.locator(
-          'xpath=//button[contains(.,"Download Report")] | //span[contains(text(),"Download Report")] | //*[contains(text(),"Download Report")]',
-        ),
+        this.page
+          .locator('.cdk-overlay-container')
+          .getByText('Download Report', { exact: true }),
       )
-      .or(this.downloadReportMenuItem)
+      .filter({ visible: true })
       .first();
 
     await downloadBtn.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
-    await downloadBtn.click();
-    await this.waitForLoader();
-    return true;
+
+    const runtimeErrors: string[] = [];
+    const onConsole = (msg: { type(): string; text(): string }) => {
+      if (msg.type() === 'error') {
+        runtimeErrors.push(msg.text());
+      }
+    };
+    const onPageError = (err: Error) => runtimeErrors.push(err.message);
+    this.page.on('console', onConsole);
+    this.page.on('pageerror', onPageError);
+
+    try {
+      await downloadBtn.click();
+      await this.waitForLoader();
+
+      const reportDialog = this.page
+        .locator('[role="dialog"], mat-dialog-container')
+        .filter({ visible: true })
+        .filter({ hasNotText: /^Filters$/i })
+        .first();
+
+      if (
+        !(await reportDialog.isVisible({ timeout: 4000 }).catch(() => false))
+      ) {
+        await this.openMoreActionsMenu();
+        await this.page.waitForTimeout(400);
+        await downloadBtn
+          .waitFor({ state: 'visible', timeout: 5000 })
+          .catch(() => {});
+        await downloadBtn.click({ force: true }).catch(() => {});
+        await this.waitForLoader();
+      }
+
+      const opened = await reportDialog
+        .isVisible({ timeout: 3000 })
+        .catch(() => false);
+      if (!opened) {
+        const errDetail =
+          runtimeErrors.length > 0
+            ? ` Application error(s): ${runtimeErrors.join(' | ')}`
+            : '';
+        throw new Error(
+          `[OutwardEWayBills] "Download Report" dialog did not open after clicking menu item on ${env.baseUrl}.${errDetail}`,
+        );
+      }
+      return true;
+    } finally {
+      this.page.off('console', onConsole);
+      this.page.off('pageerror', onPageError);
+    }
   }
 
   async navigateToConsolidateReport(): Promise<boolean> {
@@ -1878,6 +2006,7 @@ export class OutwardEWayBills extends BasePage {
       .locator(
         'mat-snack-bar-container, simple-snack-bar, .mat-mdc-snack-bar-container, [role="alert"], .toast-message, snack-bar-container, .cdk-overlay-container [role="status"]',
       )
+      .filter({ visible: true })
       .first();
 
     await snackbar.waitFor({ state: 'visible', timeout });
@@ -1914,6 +2043,107 @@ export class OutwardEWayBills extends BasePage {
   }
 
   /**
+   * Shared helper to select a From/To date range inside an open report/consolidate dialog.
+   */
+  private async selectDateRangeInDialog(
+    year: string,
+    month: string,
+    day: string,
+  ): Promise<void> {
+    const dialog = this.page
+      .locator('[role="dialog"], mat-dialog-container')
+      .filter({ visible: true })
+      .last();
+
+    const hasDialog = await dialog
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const scope = hasDialog ? dialog : this.page;
+
+    const calendarButtons = scope
+      .getByRole('button', { name: 'Open calendar' })
+      .or(
+        scope.locator(
+          'button[aria-label="Open calendar"], mat-datepicker-toggle button',
+        ),
+      )
+      .filter({ visible: true });
+
+    const fromCalendarBtn = calendarButtons.first();
+
+    await fromCalendarBtn.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    await fromCalendarBtn.click({ force: true });
+
+    const periodBtn = this.page
+      .getByRole('button', { name: 'Choose month and year' })
+      .or(
+        this.page.locator(
+          'button[aria-label="Choose month and year"], .mat-calendar-period-button',
+        ),
+      )
+      .filter({ visible: true })
+      .first();
+    await periodBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await periodBtn.click({ force: true });
+
+    const calendar = this.page
+      .locator('.mat-calendar, mat-calendar, mat-datepicker-content')
+      .filter({ visible: true })
+      .last();
+
+    const yearCell = calendar
+      .locator('.mat-calendar-body-cell-content, span, button')
+      .filter({ hasText: new RegExp(`^\\s*${year}\\s*$`) })
+      .filter({ visible: true })
+      .first();
+    await yearCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await yearCell.click({ force: true });
+
+    const monthCell = calendar
+      .locator('.mat-calendar-body-cell-content, span, button')
+      .filter({ hasText: new RegExp(`^\\s*${month}\\s*$`, 'i') })
+      .filter({ visible: true })
+      .first();
+    await monthCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await monthCell.click({ force: true });
+
+    const dayCell = calendar
+      .locator('.mat-calendar-body-cell-content, span, button')
+      .filter({ hasText: new RegExp(`^\\s*${day}\\s*$`) })
+      .filter({ visible: true })
+      .first();
+    await dayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await dayCell.click({ force: true });
+
+    const toCalendarBtn = calendarButtons.nth(1);
+    await toCalendarBtn.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    await toCalendarBtn.click({ force: true });
+
+    const toDayCell = this.page
+      .locator('.mat-calendar, mat-calendar, mat-datepicker-content')
+      .locator('.mat-calendar-body-cell-content, span, button')
+      .filter({ hasText: new RegExp(`^\\s*${day}\\s*$`) })
+      .filter({ visible: true })
+      .first();
+    await toDayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await toDayCell.click();
+
+    await this.page
+      .locator('.mat-calendar, mat-calendar, mat-datepicker-content')
+      .filter({ visible: true })
+      .first()
+      .waitFor({ state: 'hidden', timeout: 5000 })
+      .catch(() => {});
+    await this.page.waitForTimeout(300);
+  }
+
+  /**
    * Selects calendar date filter (Year, Month, Day) and submits report download request.
    */
   async downloadReport(
@@ -1921,67 +2151,47 @@ export class OutwardEWayBills extends BasePage {
     month = 'NOV',
     day = String(new Date().getDate()),
   ): Promise<boolean> {
-    await this.calendarFromDateButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.calendarFromDateButton.click();
+    await this.selectDateRangeInDialog(year, month, day);
 
-    await this.chooseMonthAndYearButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.chooseMonthAndYearButton.click();
+    const dialog = this.page
+      .locator('[role="dialog"], mat-dialog-container')
+      .filter({ visible: true })
+      .last();
+    const hasDialog = await dialog
+      .isVisible({ timeout: 1000 })
+      .catch(() => false);
+    const scope = hasDialog ? dialog : this.page;
 
-    const yearCell = this.page
-      .locator(`xpath=//span[text()=' ${year} ']`)
-      .or(this.page.getByText(year, { exact: true }))
-      .first();
-    await yearCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await yearCell.click();
-
-    const monthCell = this.page
-      .locator(`xpath=//span[text()=' ${month} ']`)
-      .or(this.page.getByText(month, { exact: true }))
-      .first();
-    await monthCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await monthCell.click();
-
-    const dayCell = this.page
-      .locator(`xpath=//span[text()=' ${day} ']`)
-      .or(this.page.getByText(day, { exact: true }))
-      .first();
-    await dayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await dayCell.click();
-
-    await this.calendarToDateButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.calendarToDateButton.click();
-
-    const toDayCell = this.page
-      .locator(`xpath=//span[text()=' ${day} ']`)
-      .or(this.page.getByText(day, { exact: true }))
-      .first();
-    await toDayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await toDayCell.click();
-
-    const emailInput = this.page
+    const emailInput = scope
       .locator(
         'input[type="email"], input[placeholder*="Email" i], input[formcontrolname*="email" i], input#email',
       )
+      .filter({ visible: true })
       .first();
 
-    if (await emailInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+    if (
+      (await emailInput.isVisible({ timeout: 1500 }).catch(() => false)) &&
+      (await emailInput.isEnabled().catch(() => false))
+    ) {
       await emailInput.fill('autotest@taxilla.com');
     }
 
-    await this.submitButton.waitFor({
+    const submitBtn = scope
+      .getByRole('button', { name: 'Submit', exact: false })
+      .or(this.submitButton)
+      .filter({ visible: true })
+      .first();
+    await submitBtn.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
-    await this.submitButton.click();
+    await submitBtn.click();
+    if (
+      hasDialog &&
+      (await dialog.isVisible({ timeout: 2500 }).catch(() => false))
+    ) {
+      await submitBtn.click({ force: true }).catch(() => {});
+    }
     return true;
   }
 
@@ -1993,57 +2203,18 @@ export class OutwardEWayBills extends BasePage {
     month = 'NOV',
     day = String(new Date().getDate()),
   ): Promise<boolean> {
-    await this.calendarFromDateButton.waitFor({
+    await this.selectDateRangeInDialog(year, month, day);
+
+    const searchBtn = this.page
+      .getByRole('button', { name: 'Search', exact: false })
+      .or(this.searchButton)
+      .filter({ visible: true })
+      .first();
+    await searchBtn.waitFor({
       state: 'visible',
       timeout: env.defaultTimeout,
     });
-    await this.calendarFromDateButton.click();
-
-    await this.chooseMonthAndYearButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.chooseMonthAndYearButton.click();
-
-    const yearCell = this.page
-      .locator(`xpath=//span[text()=' ${year} ']`)
-      .or(this.page.getByText(year, { exact: true }))
-      .first();
-    await yearCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await yearCell.click();
-
-    const monthCell = this.page
-      .locator(`xpath=//span[text()=' ${month} ']`)
-      .or(this.page.getByText(month, { exact: true }))
-      .first();
-    await monthCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await monthCell.click();
-
-    const dayCell = this.page
-      .locator(`xpath=//span[text()=' ${day} ']`)
-      .or(this.page.getByText(day, { exact: true }))
-      .first();
-    await dayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await dayCell.click();
-
-    await this.calendarToDateButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.calendarToDateButton.click();
-
-    const toDayCell = this.page
-      .locator(`xpath=//span[text()=' ${day} ']`)
-      .or(this.page.getByText(day, { exact: true }))
-      .first();
-    await toDayCell.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await toDayCell.click();
-
-    await this.searchButton.waitFor({
-      state: 'visible',
-      timeout: env.defaultTimeout,
-    });
-    await this.searchButton.click();
+    await searchBtn.click({ force: true });
     return true;
   }
 
@@ -2313,7 +2484,10 @@ export class OutwardEWayBills extends BasePage {
       .locator('xpath=.//span[contains(text(), "Select Extension")]')
       .or(this.selectExtensionDropdown)
       .or(
-        dialog.getByRole('combobox', { name: 'Select Extension', exact: false }),
+        dialog.getByRole('combobox', {
+          name: 'Select Extension',
+          exact: false,
+        }),
       )
       .or(
         dialog.locator(
@@ -2380,7 +2554,7 @@ export class OutwardEWayBills extends BasePage {
       .locator(
         'xpath=.//span[text()=\' Download Reports \'] | .//button[contains(., "Download Reports")] | .//button.fd-btn-s',
       )
-      .or(this.page.locator('xpath=//span[text()=\' Download Reports \']'))
+      .or(this.page.locator("xpath=//span[text()=' Download Reports ']"))
       .or(this.downloadReportsActionButton)
       .first();
 
@@ -2495,7 +2669,7 @@ export class OutwardEWayBills extends BasePage {
     });
 
     try {
-      const btnHtml = await viewDownloadBtn.evaluate(el => el.outerHTML);
+      const btnHtml = await viewDownloadBtn.evaluate((el) => el.outerHTML);
       console.log('[clickViewDownloadReports] Target button:', btnHtml);
     } catch {}
 
@@ -2513,11 +2687,15 @@ export class OutwardEWayBills extends BasePage {
     const overlayMenu = this.page
       .locator('.cdk-overlay-pane, .mat-mdc-menu-panel, [role="menu"]')
       .first();
-    const isMenuOpen = await overlayMenu.isVisible({ timeout: 2500 }).catch(() => false);
+    const isMenuOpen = await overlayMenu
+      .isVisible({ timeout: 2500 })
+      .catch(() => false);
 
     if (!isMenuOpen) {
       console.log('[clickViewDownloadReports] Retrying click via evaluate...');
-      await clickableButton.evaluate((el: HTMLElement) => el.click()).catch(() => {});
+      await clickableButton
+        .evaluate((el: HTMLElement) => el.click())
+        .catch(() => {});
       await this.page.waitForTimeout(800);
     }
 
@@ -2531,7 +2709,9 @@ export class OutwardEWayBills extends BasePage {
       .last();
 
     if (await viewDownloadTab.isVisible({ timeout: 3000 }).catch(() => false)) {
-      console.log('[clickViewDownloadReports] Switching to View Download Reports tab inside overlay...');
+      console.log(
+        '[clickViewDownloadReports] Switching to View Download Reports tab inside overlay...',
+      );
       await viewDownloadTab.click({ force: true });
       await this.page.waitForTimeout(1000);
       await this.waitForLoader();
@@ -2551,20 +2731,31 @@ export class OutwardEWayBills extends BasePage {
       .first();
 
     for (let retry = 0; retry < 10; retry++) {
-      const isReportsVisible = await reportsLink.isVisible({ timeout: 1500 }).catch(() => false);
+      const isReportsVisible = await reportsLink
+        .isVisible({ timeout: 1500 })
+        .catch(() => false);
       if (isReportsVisible) {
         console.log('[clickViewDownloadReports] Found generated Reports link!');
         break;
       }
 
       const rows = await this.page
-        .locator('.cdk-overlay-container table tr, .cdk-overlay-container [role="row"]')
-        .evaluateAll(els => els.map(el => el.textContent?.replace(/\s+/g, ' ').trim()))
+        .locator(
+          '.cdk-overlay-container table tr, .cdk-overlay-container [role="row"]',
+        )
+        .evaluateAll((els) =>
+          els.map((el) => el.textContent?.replace(/\s+/g, ' ').trim()),
+        )
         .catch(() => []);
-      console.log(`[clickViewDownloadReports] Overlay rows (attempt ${retry + 1}/10):`, JSON.stringify(rows));
+      console.log(
+        `[clickViewDownloadReports] Overlay rows (attempt ${retry + 1}/10):`,
+        JSON.stringify(rows),
+      );
 
       if (await refreshBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-        console.log(`[clickViewDownloadReports] Clicking refresh in overlay (attempt ${retry + 1}/10)...`);
+        console.log(
+          `[clickViewDownloadReports] Clicking refresh in overlay (attempt ${retry + 1}/10)...`,
+        );
         await refreshBtn.click({ force: true }).catch(() => {});
         await this.page.waitForTimeout(3000);
         await this.waitForLoader();
@@ -2584,7 +2775,9 @@ export class OutwardEWayBills extends BasePage {
         .getAttribute('aria-expanded')
         .catch(() => null);
       if (isExpanded === 'false' || isExpanded === null) {
-        console.log('[clickViewDownloadReports] Expanding accordion header inside overlay...');
+        console.log(
+          '[clickViewDownloadReports] Expanding accordion header inside overlay...',
+        );
         await accordionHeader.click({ force: true }).catch(() => {});
         await this.page.waitForTimeout(600);
       }
@@ -2601,7 +2794,9 @@ export class OutwardEWayBills extends BasePage {
 
     // Target the specific accordion body Reports trigger element strictly
     const reportsSpan = this.page
-      .locator('.cdk-overlay-container span.accordian_body_text[title="Reports"]')
+      .locator(
+        '.cdk-overlay-container span.accordian_body_text[title="Reports"]',
+      )
       .or(
         this.page.locator(
           'xpath=//div[contains(@class,"cdk-overlay-container")]//span[contains(@class, "accordian_body_text") and @title="Reports"]',
@@ -2642,7 +2837,9 @@ export class OutwardEWayBills extends BasePage {
         )
         .first();
       if (await accHeader.isVisible({ timeout: 2000 }).catch(() => false)) {
-        console.log('[clickReportsMenuLink] Expanding accordion panel inside overlay...');
+        console.log(
+          '[clickReportsMenuLink] Expanding accordion panel inside overlay...',
+        );
         await accHeader.click({ force: true }).catch(() => {});
         await this.page.waitForTimeout(800);
       }
@@ -2654,7 +2851,7 @@ export class OutwardEWayBills extends BasePage {
     });
 
     try {
-      const spanHtml = await reportsSpan.evaluate(el => el.outerHTML);
+      const spanHtml = await reportsSpan.evaluate((el) => el.outerHTML);
       console.log('[clickReportsMenuLink] Clicking Reports trigger:', spanHtml);
     } catch {}
 
@@ -2667,7 +2864,9 @@ export class OutwardEWayBills extends BasePage {
     const menuPanel = this.page
       .locator('.mat-mdc-menu-panel, [role="menu"], .cdk-overlay-pane')
       .last();
-    await menuPanel.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await menuPanel
+      .waitFor({ state: 'visible', timeout: 5000 })
+      .catch(() => {});
 
     return true;
   }
@@ -2741,7 +2940,9 @@ export class OutwardEWayBills extends BasePage {
 
         // Click parent clickable anchor/button if present, else the icon
         const parentClickable = icon
-          .locator('xpath=./ancestor::a[1] | ./ancestor::button[1] | ./ancestor::div[@role="menuitem"][1]')
+          .locator(
+            'xpath=./ancestor::a[1] | ./ancestor::button[1] | ./ancestor::div[@role="menuitem"][1]',
+          )
           .first();
         if (await parentClickable.isVisible().catch(() => false)) {
           await parentClickable.click({ force: true });
@@ -2794,9 +2995,13 @@ export class OutwardEWayBills extends BasePage {
       .first();
 
     if (await selectAllHeader.isVisible({ timeout: 2000 }).catch(() => false)) {
-      const isHeaderChecked = await selectAllHeader.isChecked().catch(() => false);
+      const isHeaderChecked = await selectAllHeader
+        .isChecked()
+        .catch(() => false);
       if (!isHeaderChecked) {
-        console.log('[selectAllPage1Checkboxes] Clicking Select All header checkbox...');
+        console.log(
+          '[selectAllPage1Checkboxes] Clicking Select All header checkbox...',
+        );
         await selectAllHeader.click({ force: true });
         await this.page.waitForTimeout(500);
       }
@@ -2854,6 +3059,7 @@ export class OutwardEWayBills extends BasePage {
         ),
       )
       .or(this.runWorkflowMenuItem)
+      .filter({ visible: true })
       .first();
 
     await runWfBtn.waitFor({
@@ -2861,23 +3067,24 @@ export class OutwardEWayBills extends BasePage {
       timeout: env.defaultTimeout,
     });
     await runWfBtn.scrollIntoViewIfNeeded().catch(() => {});
-    await runWfBtn.click({ force: true });
+    await runWfBtn.click({ timeout: 5000 }).catch(async () => {
+      await runWfBtn.click({ force: true });
+    });
     await this.waitForLoader();
 
-    // Verify bulk workflow table or modal is displayed
-    const bulkTable = this.page
+    // Verify bulk workflow table or dialog workflow selector is displayed
+    const runWorkflowReady = this.page
       .locator(
-        'table[aria-describedby="bulkworkflow table"], table.table-striped:has-text("Workflow Action")',
+        'table[aria-describedby="bulkworkflow table"], table.table-striped:has-text("Workflow Action"), [role="dialog"]:has-text("Run Workflow") mat-select, .cdk-overlay-pane:has-text("Run Workflow") mat-select, mat-select[title="Workflow Action"]',
       )
       .or(this.bulkWorkflowTable)
+      .filter({ visible: true })
       .first();
 
-    await bulkTable
-      .waitFor({
-        state: 'visible',
-        timeout: env.defaultTimeout,
-      })
-      .catch(() => {});
+    await runWorkflowReady.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
 
     return true;
   }
@@ -2999,59 +3206,102 @@ export class OutwardEWayBills extends BasePage {
   async selectBulkWorkflowAction(actionName = 'Generate'): Promise<boolean> {
     await this.waitForLoader();
 
-    // 1. Direct visible select trigger in the Run Workflow dialog
+    // 1. Scope to the visible Workflow Action select inside the Run Workflow dialog
     const selectTrigger = this.page
       .locator(
-        'mat-select[title="Workflow Action"], #mat-select-0, mat-select[aria-labelledby*="mat-mdc-form-field-label-15"], .cdk-overlay-pane:has-text("Run Workflow") .mat-mdc-select-trigger, [role="dialog"]:has-text("Run Workflow") mat-select, .cdk-overlay-pane:has(h4:has-text("Run Workflow")) mat-select',
+        '[role="dialog"]:has-text("Run Workflow") mat-select, .cdk-overlay-pane:has-text("Run Workflow") mat-select, .cdk-overlay-pane:has(h4:has-text("Run Workflow")) mat-select, mat-select[title="Workflow Action"], #mat-select-0',
       )
       .filter({ visible: true })
       .first();
 
-    await selectTrigger.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await selectTrigger.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
     await selectTrigger.scrollIntoViewIfNeeded().catch(() => {});
-    console.log(
-      '[selectBulkWorkflowAction] Clicking Workflow Action select trigger in Run Workflow dialog...',
-    );
-    await selectTrigger.click({ force: true });
-    await this.page.waitForTimeout(400);
 
-    // Auto-recovery: If overlay didn't open on click, dispatch evaluate click
-    const overlayListbox = this.page.locator(
-      '.cdk-overlay-container [role="listbox"], .cdk-overlay-container mat-option',
-    );
-    if (
-      !(await overlayListbox
-        .first()
-        .isVisible({ timeout: 2000 })
-        .catch(() => false))
-    ) {
-      console.log(
-        '[selectBulkWorkflowAction] Triggering evaluate click on select trigger...',
-      );
-      await selectTrigger
-        .locator('.mat-mdc-select-trigger')
-        .or(selectTrigger)
-        .first()
-        .evaluate((el: HTMLElement) => el.click())
-        .catch(() => {});
-      await this.page.waitForTimeout(400);
-    }
+    const escapedAction = actionName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const exactActionRegex = new RegExp(`^\\s*${escapedAction}\\s*$`, 'i');
 
-    // 2. Locate and click 'Generate' in the overlay listbox
-    const option = this.page
-      .locator('.cdk-overlay-container mat-option, [role="listbox"] [role="option"]')
-      .filter({ hasText: actionName })
-      .or(
-        this.page.locator(
-          `mat-option:has-text("${actionName}"), [role="option"]:has-text("${actionName}"), .mat-mdc-option:has-text("${actionName}")`,
-        ),
+    const overlayListbox = this.page
+      .locator(
+        '.cdk-overlay-container [role="listbox"], .cdk-overlay-container mat-option',
       )
+      .filter({ visible: true })
       .first();
 
-    await option.waitFor({ state: 'visible', timeout: 5000 });
-    console.log(`[selectBulkWorkflowAction] Selecting option "${actionName}"...`);
-    await option.click({ force: true });
-    await this.page.waitForTimeout(500);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      console.log(
+        '[selectBulkWorkflowAction] Clicking Workflow Action select trigger in Run Workflow dialog...',
+      );
+      if (attempt === 0) {
+        await selectTrigger.click({ timeout: 5000 }).catch(async () => {
+          await selectTrigger.click({ force: true });
+        });
+      } else {
+        await selectTrigger.click({ force: true }).catch(() => {});
+        await selectTrigger
+          .locator('.mat-mdc-select-trigger')
+          .or(selectTrigger)
+          .first()
+          .evaluate((el: HTMLElement) => el.click())
+          .catch(() => {});
+      }
+
+      const overlayOpened = await overlayListbox
+        .waitFor({ state: 'visible', timeout: 3000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!overlayOpened) {
+        await selectTrigger
+          .locator('.mat-mdc-select-trigger')
+          .or(selectTrigger)
+          .first()
+          .evaluate((el: HTMLElement) => el.click())
+          .catch(() => {});
+        await overlayListbox.waitFor({
+          state: 'visible',
+          timeout: 3000,
+        });
+      }
+
+      // 2. Locate and click matching visible option (exact first, substring fallback)
+      const allOptions = this.page
+        .locator(
+          '.cdk-overlay-container mat-option, [role="listbox"] [role="option"], .mat-mdc-option',
+        )
+        .filter({ visible: true });
+
+      const exactOption = allOptions
+        .filter({ hasText: exactActionRegex })
+        .first();
+      const partialOption = allOptions.filter({ hasText: actionName }).first();
+      const targetOption = (await exactOption
+        .isVisible({ timeout: 1000 })
+        .catch(() => false))
+        ? exactOption
+        : partialOption;
+
+      await targetOption.waitFor({ state: 'visible', timeout: 5000 });
+      console.log(
+        `[selectBulkWorkflowAction] Selecting option "${actionName}"...`,
+      );
+      await targetOption.scrollIntoViewIfNeeded().catch(() => {});
+      await targetOption.click({ timeout: 5000 }).catch(async () => {
+        await targetOption.click({ force: true });
+      });
+
+      await overlayListbox
+        .waitFor({ state: 'hidden', timeout: 3000 })
+        .catch(() => {});
+
+      const selectedText = (
+        await selectTrigger.innerText().catch(() => '')
+      ).trim();
+      if (selectedText.toLowerCase().includes(actionName.toLowerCase())) {
+        return true;
+      }
+    }
 
     return true;
   }
@@ -3065,15 +3315,29 @@ export class OutwardEWayBills extends BasePage {
 
     const submitBtn = this.page
       .locator(
-        '.cdk-overlay-pane:has-text("Run Workflow") button:has-text("Submit"), [role="dialog"]:has-text("Run Workflow") button:has-text("Submit"), button:has(span.button-text:text-is("Submit")), span.button-text:text-is("Submit")',
+        '.cdk-overlay-pane:has-text("Run Workflow") button:has-text("Submit"), [role="dialog"]:has-text("Run Workflow") button:has-text("Submit"), button:has(span.button-text:text-is("Submit"))',
       )
       .filter({ visible: true })
       .first();
 
     await submitBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    await this.page.waitForTimeout(500);
-    console.log('[clickBulkWorkflowSubmit] Clicking Submit button in dialog...');
-    await submitBtn.click({ force: true });
+
+    // Ensure Submit is enabled before clicking so workflow selection has registered
+    const enableDeadline = Date.now() + 5000;
+    while (
+      Date.now() < enableDeadline &&
+      (await submitBtn.isDisabled().catch(() => false))
+    ) {
+      await this.page.waitForTimeout(100);
+    }
+
+    console.log(
+      '[clickBulkWorkflowSubmit] Clicking Submit button in dialog...',
+    );
+    await submitBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await submitBtn.click({ timeout: 5000 }).catch(async () => {
+      await submitBtn.click({ force: true });
+    });
     await this.waitForLoader();
     return true;
   }
@@ -3092,6 +3356,7 @@ export class OutwardEWayBills extends BasePage {
           'mat-snack-bar-container, simple-snack-bar, .mat-mdc-snack-bar-container, [role="alert"], .toast-message, snack-bar-container, .cdk-overlay-container [role="status"]',
         ),
       )
+      .filter({ visible: true })
       .first();
 
     await messageLocator
@@ -3120,7 +3385,10 @@ export class OutwardEWayBills extends BasePage {
       .or(this.page.getByText('Reports', { exact: true }))
       .first();
 
-    await reportsElem.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await reportsElem.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
     await reportsElem.scrollIntoViewIfNeeded().catch(() => {});
     console.log('[clickReportsText] Clicking Reports element...');
     await reportsElem.click({ force: true });
@@ -3141,8 +3409,13 @@ export class OutwardEWayBills extends BasePage {
       .or(this.page.locator('.cdk-overlay-container input[type="text"]'))
       .first();
 
-    await searchInput.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    console.log(`[searchDetailedReportInReportsMenu] Searching for "${searchText}"...`);
+    await searchInput.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    console.log(
+      `[searchDetailedReportInReportsMenu] Searching for "${searchText}"...`,
+    );
     await searchInput.fill(searchText);
     await this.page.waitForTimeout(500);
     return true;
@@ -3160,11 +3433,17 @@ export class OutwardEWayBills extends BasePage {
       .locator(`span[title="${reportTitle}"]`)
       .or(this.page.locator(`[title*="${reportTitle}"]`))
       .or(this.regenerateReportIcon)
-      .or(this.page.locator('span.material-icons.chain-action:has-text("autorenew")'))
+      .or(
+        this.page.locator(
+          'span.material-icons.chain-action:has-text("autorenew")',
+        ),
+      )
       .first();
 
     await regenIcon.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    console.log(`[clickRegenerateDetailedReport] Clicking Re-generate icon: ${reportTitle}...`);
+    console.log(
+      `[clickRegenerateDetailedReport] Clicking Re-generate icon: ${reportTitle}...`,
+    );
     await regenIcon.click({ force: true });
     await this.page.waitForTimeout(500);
     return true;
@@ -3186,7 +3465,9 @@ export class OutwardEWayBills extends BasePage {
       )
       .first();
 
-    await snackbar.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+    await snackbar
+      .waitFor({ state: 'visible', timeout: 15000 })
+      .catch(() => {});
     const text = (await snackbar.innerText().catch(() => '')).trim();
     console.log(
       `[verifyGenerateReportRequestAcceptedMessage] Snackbar notification: "${text}"`,
@@ -3209,22 +3490,53 @@ export class OutwardEWayBills extends BasePage {
   async downloadDetailedReportPdf(docNo?: string): Promise<boolean> {
     await this.waitForLoader();
 
-    let downloadIcon = this.page
-      .locator(`span[title*="detailed.pdf"]`)
-      .or(this.detailedReportDownloadIcon)
-      .or(this.page.locator('span.material-icons.trans-action:has-text("download")'))
+    const getDownloadIcon = () => {
+      if (docNo) {
+        return this.page
+          .locator(
+            `span[title*="${docNo}"][title*="detailed.pdf"], span[title*="detailed.pdf"], span.material-icons.trans-action:has-text("download")`,
+          )
+          .filter({ visible: true })
+          .first();
+      }
+      return this.page
+        .locator(
+          'span[title*="detailed.pdf"], span.material-icons.trans-action:has-text("download")',
+        )
+        .filter({ visible: true })
+        .first();
+    };
+
+    const refreshBtn = this.page
+      .locator(
+        '.cdk-overlay-container [title="Refresh"], [role="menu"] [title="Refresh"], .cdk-overlay-container span:text-is("refresh")',
+      )
+      .filter({ visible: true })
       .first();
 
-    if (docNo) {
-      const specificIcon = this.page
-        .locator(`span[title*="${docNo}"][title*="detailed.pdf"]`)
-        .first();
-      if (await specificIcon.isVisible({ timeout: 2000 }).catch(() => false)) {
-        downloadIcon = specificIcon;
+    let downloadIcon = getDownloadIcon();
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      if (await downloadIcon.isVisible({ timeout: 2000 }).catch(() => false)) {
+        break;
       }
+      if (await refreshBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+        console.log(
+          `[downloadDetailedReportPdf] Refreshing Reports list (attempt ${attempt + 1}/10)...`,
+        );
+        await refreshBtn.click({ force: true }).catch(() => {});
+        await this.page.waitForTimeout(2500);
+        await this.waitForLoader();
+      } else {
+        await this.page.waitForTimeout(2000);
+      }
+      downloadIcon = getDownloadIcon();
     }
 
-    await downloadIcon.waitFor({ state: 'visible', timeout: env.defaultTimeout });
+    await downloadIcon.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
     console.log('[downloadDetailedReportPdf] Triggering PDF download...');
 
     const downloadPromise = this.page
@@ -3235,7 +3547,9 @@ export class OutwardEWayBills extends BasePage {
     const download = await downloadPromise;
 
     if (download) {
-      console.log(`[downloadDetailedReportPdf] Downloaded file: ${download.suggestedFilename()}`);
+      console.log(
+        `[downloadDetailedReportPdf] Downloaded file: ${download.suggestedFilename()}`,
+      );
     } else {
       console.log('[downloadDetailedReportPdf] Download clicked successfully.');
     }
@@ -3266,7 +3580,9 @@ export class OutwardEWayBills extends BasePage {
     await checkbox.waitFor({ state: 'visible', timeout: env.defaultTimeout });
     const isChecked = await checkbox.isChecked().catch(() => false);
     if (!isChecked) {
-      console.log('[selectRowPanelCheckbox] Checking row panel proc-checkbox...');
+      console.log(
+        '[selectRowPanelCheckbox] Checking row panel proc-checkbox...',
+      );
       await checkbox.scrollIntoViewIfNeeded().catch(() => {});
       await checkbox.check({ force: true }).catch(async () => {
         await checkbox.click({ force: true });
@@ -3294,8 +3610,13 @@ export class OutwardEWayBills extends BasePage {
       .or(this.downloadSelectedMenuItem)
       .first();
 
-    await downloadSelectedBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    console.log('[navigateToDownloadSelected] Clicking Download (Selected) menu item...');
+    await downloadSelectedBtn.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    console.log(
+      '[navigateToDownloadSelected] Clicking Download (Selected) menu item...',
+    );
     await downloadSelectedBtn.scrollIntoViewIfNeeded().catch(() => {});
     await downloadSelectedBtn.click({ force: true });
     await this.waitForLoader();
@@ -3320,8 +3641,13 @@ export class OutwardEWayBills extends BasePage {
       .filter({ visible: true })
       .first();
 
-    await selectTrigger.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    console.log('[searchTransformationInDownloadSelected] Opening Select Transformation dropdown...');
+    await selectTrigger.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    console.log(
+      '[searchTransformationInDownloadSelected] Opening Select Transformation dropdown...',
+    );
     await selectTrigger.scrollIntoViewIfNeeded().catch(() => {});
     await selectTrigger.click({ force: true });
     await this.page.waitForTimeout(400);
@@ -3335,7 +3661,9 @@ export class OutwardEWayBills extends BasePage {
       .first();
 
     if (await searchBox.isVisible({ timeout: 2000 }).catch(() => false)) {
-      console.log(`[searchTransformationInDownloadSelected] Searching for "${transformationName}"...`);
+      console.log(
+        `[searchTransformationInDownloadSelected] Searching for "${transformationName}"...`,
+      );
       await searchBox.fill(transformationName);
       await this.page.waitForTimeout(400);
     }
@@ -3353,7 +3681,9 @@ export class OutwardEWayBills extends BasePage {
     await this.waitForLoader();
 
     const option = this.page
-      .locator('.cdk-overlay-container mat-option, [role="listbox"] [role="option"]')
+      .locator(
+        '.cdk-overlay-container mat-option, [role="listbox"] [role="option"]',
+      )
       .filter({ hasText: optionName })
       .or(
         this.page.locator(
@@ -3369,19 +3699,25 @@ export class OutwardEWayBills extends BasePage {
     const pseudoCheckbox = option.locator('mat-pseudo-checkbox').first();
     const isChecked =
       (await option.getAttribute('aria-selected')) === 'true' ||
-      ((await pseudoCheckbox.getAttribute('class').catch(() => '')) || '').includes(
-        'mat-pseudo-checkbox-checked',
-      );
+      (
+        (await pseudoCheckbox.getAttribute('class').catch(() => '')) || ''
+      ).includes('mat-pseudo-checkbox-checked');
 
     if (!isChecked) {
-      console.log(`[selectTransformationOptionCheckbox] Clicking checkbox for "${optionName}"...`);
-      if (await pseudoCheckbox.isVisible({ timeout: 1000 }).catch(() => false)) {
+      console.log(
+        `[selectTransformationOptionCheckbox] Clicking checkbox for "${optionName}"...`,
+      );
+      if (
+        await pseudoCheckbox.isVisible({ timeout: 1000 }).catch(() => false)
+      ) {
         await pseudoCheckbox.click({ force: true });
       } else {
         await option.click({ force: true });
       }
     } else {
-      console.log(`[selectTransformationOptionCheckbox] "${optionName}" is already selected.`);
+      console.log(
+        `[selectTransformationOptionCheckbox] "${optionName}" is already selected.`,
+      );
     }
 
     await this.page.waitForTimeout(400);
@@ -3400,28 +3736,41 @@ export class OutwardEWayBills extends BasePage {
       .locator('.mat-mdc-select-panel, .mat-select-panel, [role="listbox"]')
       .first();
     if (await selectPanel.isVisible({ timeout: 1000 }).catch(() => false)) {
-      console.log('[clickInitiateBulkDownload] Dismissing active select panel with Escape...');
+      console.log(
+        '[clickInitiateBulkDownload] Dismissing active select panel with Escape...',
+      );
       await this.page.keyboard.press('Escape');
       await this.page.waitForTimeout(400);
     }
 
     // 2. Locate the Initiate element matching <span class="button-text">Initiate</span>
     const initiateBtn = this.page
-      .locator('span.button-text:text-is("Initiate"), span.button-text:has-text("Initiate")')
+      .locator(
+        'span.button-text:text-is("Initiate"), span.button-text:has-text("Initiate")',
+      )
       .or(this.page.locator('button:has(span.button-text:text-is("Initiate"))'))
       .or(this.initiateBulkDownloadButton)
-      .or(this.page.locator('button:has-text("Initiate"):not([role="combobox"])'))
+      .or(
+        this.page.locator('button:has-text("Initiate"):not([role="combobox"])'),
+      )
       .or(this.page.getByRole('button', { name: 'Initiate', exact: false }))
       .first();
 
-    await initiateBtn.waitFor({ state: 'visible', timeout: env.defaultTimeout });
-    console.log('[clickInitiateBulkDownload] Clicking Initiate button (<span class="button-text">Initiate</span>)...');
+    await initiateBtn.waitFor({
+      state: 'visible',
+      timeout: env.defaultTimeout,
+    });
+    console.log(
+      '[clickInitiateBulkDownload] Clicking Initiate button (<span class="button-text">Initiate</span>)...',
+    );
     await initiateBtn.scrollIntoViewIfNeeded().catch(() => {});
 
     try {
       await initiateBtn.click({ timeout: 5000 });
     } catch {
-      console.log('[clickInitiateBulkDownload] Retrying click with force / evaluate...');
+      console.log(
+        '[clickInitiateBulkDownload] Retrying click with force / evaluate...',
+      );
       await initiateBtn.click({ force: true }).catch(async () => {
         await initiateBtn.evaluate((el: HTMLElement) => el.click());
       });
@@ -3447,7 +3796,9 @@ export class OutwardEWayBills extends BasePage {
       )
       .first();
 
-    await snackbar.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+    await snackbar
+      .waitFor({ state: 'visible', timeout: 15000 })
+      .catch(() => {});
     const text = (await snackbar.innerText().catch(() => '')).trim();
     console.log(
       `[verifyBulkReportsDownloadCompleteMessage] Snackbar message: "${text}"`,
