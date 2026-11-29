@@ -415,14 +415,14 @@ jobs:
 
       - name: Download test JSON results from all servers
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: playwright-test-results-*
           path: downloaded-results
 
       - name: Download and merge Allure results from all servers
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: allure-results-*
           merge-multiple: true
@@ -430,7 +430,7 @@ jobs:
 
       - name: Download Playwright & user-friendly HTML reports
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: playwright-regression-report-*
           path: downloaded-html-reports
@@ -518,7 +518,7 @@ jobs:
     steps:
       - name: Download consolidated notification payload
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: regression-summary-payload
           path: consolidated-summary
